@@ -18,7 +18,8 @@
     body.appendChild(fz);
     const W = body.clientWidth, H = body.clientHeight;
     const set = z => { fz.style.width = (W / z) + 'px'; fz.style.transform = 'scale(' + z + ')'; };
-    const fits = z => { set(z); return fz.offsetHeight * z <= H - 2; };
+    const wideOk = () => { const R = body.getBoundingClientRect().right + 1; let ok = true; fz.querySelectorAll('*').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && b.right > R) ok = false; }); return ok; };
+    const fits = z => { set(z); return fz.offsetHeight * z <= H - 2 && wideOk(); };
     if (fits(1)) { if (fz.offsetHeight > H * 0.82) { set(1); return; } let lo = 1, hi = 1.5; if (fits(hi)) lo = hi; else for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; } set(lo); }
     else { let lo = 0.7, hi = 1; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; } set(lo); }
   }
