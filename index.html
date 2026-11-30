@@ -257,7 +257,7 @@ body.locked { overflow: hidden; }
   .tile:hover, .scard:hover { transform: translateY(-3px); box-shadow: var(--shadow-hi); }
 }
 .logo .lgo{width:34px;height:34px;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}</style>
-<script type="module" src="assets/auth-guard.js"></script><script src="assets/site-config.js"></script></head>
+<script type="module" src="assets/auth-guard.js"></script><script src="assets/site-config.js"></script><script src="assets/protect.js"></script></head>
 <body>
 <nav class="switcher" aria-label="Subjects"><div class="in" id="tabs"></div></nav>
 <div class="wrap">
@@ -520,7 +520,7 @@ function openChapter(s, n) {
   const d = DATA[s], c = chap(s, n); if (!c) return closeReader();
   lastSeen(s, n);
   const file = `${s}/notes/ch${pad(c.n)}.html`;
-  showReader(uColor(s, c.u), bar(s, c, "pack", c.title + " — notes", `${d.name} · Unit ${c.u} · book pages ${c.pages} · scroll to read`, "Download notes") +
+  showReader(uColor(s, c.u), bar(s, c, "pack", c.title + " — notes", `${d.name} · Unit ${c.u} · book pages ${c.pages} · scroll to read`, "") +
     `<div class="notes-wrap"><iframe src="${file}" title="${esc(c.title)} notes"></iframe></div>`);
   wireBar(file, `${d.name}_Ch${pad(c.n)}_${c.title.replace(/[^A-Za-z0-9]+/g, "_")}_Notes.html`);
 }
@@ -528,7 +528,7 @@ function openSlides(s, n) {
   const d = DATA[s], c = chap(s, n); if (!c) return closeReader();
   lastSeen(s, n);
   const file = `${s}/decks/ch${pad(c.n)}.html`;
-  showReader(uColor(s, c.u), bar(s, c, "slides", c.title + " — slides", `${d.name} · Unit ${c.u} · use ◀ ▶ or the arrow keys`, "Download slides") +
+  showReader(uColor(s, c.u), bar(s, c, "slides", c.title + " — slides", `${d.name} · Unit ${c.u} · use ◀ ▶ or the arrow keys`, "") +
     `<div class="deck-wrap"><iframe src="${file}" title="${esc(c.title)} slides" allowfullscreen></iframe></div>`);
   wireBar(file, `${d.name}_Ch${pad(c.n)}_${c.title.replace(/[^A-Za-z0-9]+/g, "_")}_Slides.html`);
 }
@@ -551,7 +551,7 @@ const specNote = d => d.bychapter && !d.realspec ? `<p class="status">Checklist 
 function openSpec(s, n) {
   const d = DATA[s], c = chap(s, n); if (!c) return closeReader();
   const ids = d.specmap[n];
-  showReader(uColor(s, c.u), bar(s, c, "spec", c.title + " — spec points", `${d.name} · ${ids.length} points · tick what you can do`, d.specPdf ? "Download specification" : "") +
+  showReader(uColor(s, c.u), bar(s, c, "spec", c.title + " — spec points", `${d.name} · ${ids.length} points · tick what you can do`, "") +
     `<div class="spec-wrap"><div class="spec-progress" id="specProg"><b></b><span class="bar"><i></i></span></div>
       ${ids.map(id => specRow(s, id, false)).join("")}${specNote(d)}</div>`);
   wireBar(`${s}/${d.specPdf}`, d.specPdf); wireTicks(s, ids);
@@ -561,7 +561,7 @@ function openAllSpec(s) {
   const body = d.bychapter ? [...d.ch].sort((a, b) => a.n - b.n).map(c => `<h3 class="spec-topic">Chapter ${c.n} · ${esc(c.title)}</h3>` + d.specmap[c.n].map(id => specRow(s, id, false)).join("")).join("") : d.topics.map((t, i) => `<h3 class="spec-topic">${i + 1} · ${esc(t)}</h3>` +
     ids.filter(id => id.startsWith((i + 1) + ".")).map(id => specRow(s, id, true)).join("")).join("");
   showReader(sColor(s), `<div class="reader-bar"><span class="ch">✓</span><div class="ttl"><h2>${d.name} specification</h2><div class="meta">${d.code} · all ${ids.length} points · tap a chapter tag to revise it</div></div>
-      <div class="tools"><button class="btn" id="fullBtn" type="button">⤢ Full screen</button>${d.specPdf ? '<button class="btn" id="dlBtn" type="button">⬇ Download specification</button>' : ""}<a class="btn" href="#${s}">✕ Close</a></div></div>
+      <div class="tools"><button class="btn" id="fullBtn" type="button">⤢ Full screen</button>${""}<a class="btn" href="#${s}">✕ Close</a></div></div>
     <div class="spec-wrap"><div class="spec-progress" id="specProg"><b></b><span class="bar"><i></i></span></div>${body}${specNote(d)}</div>`);
   wireBar(`${s}/${d.specPdf}`, d.specPdf); wireTicks(s, ids);
 }
