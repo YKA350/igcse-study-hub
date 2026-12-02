@@ -7,7 +7,7 @@ if (firebaseConfig) {
   window.authSignOut = () => signOut(auth).then(() => location.replace("/login"));
   window.authToken = () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null);
   onAuthStateChanged(auth, u => {
-    if (!u) { location.replace("/welcome"); return; }
+    if (!u) { location.replace("/"); return; }
     window.authUser = { displayName: u.displayName, email: u.email };
     window.dispatchEvent(new Event("authchange"));
   });

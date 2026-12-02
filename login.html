@@ -37,7 +37,7 @@ form{display:grid;gap:9px}input{width:100%;border:2px dashed var(--ink);border-r
 <div class="or">or use email</div>
 <form id="f"><input id="name" type="text" placeholder="Your name" autocomplete="name" hidden><input id="email" type="email" placeholder="Email" autocomplete="email" required><input id="pw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" required minlength="6">
 <button class="go" id="go" type="submit">Sign in</button><button class="link" id="fg" type="button">Forgot password?</button><div class="msg" id="m" role="status"></div></form>
-<div class="note" id="off" hidden>Login isn't switched on yet. Add your Firebase settings in <b>assets/auth-config.js</b>. Until then the site is open to everyone.<br><a href="index.html" style="color:#4b32c8;font-weight:900">Continue to the hub →</a></div>
+<div class="note" id="off" hidden>Login isn't switched on yet. Add your Firebase settings in <b>assets/auth-config.js</b>. Until then the site is open to everyone.<br><a href="/app" style="color:#4b32c8;font-weight:900">Continue to the hub →</a></div>
 <p class="soon">🚀 More subjects coming soon!</p>
 </div>
 <script type="module">
@@ -53,7 +53,7 @@ if(!firebaseConfig){$("#off").hidden=false;document.querySelectorAll("button:not
 else{
  const V="10.12.2",base=`https://www.gstatic.com/firebasejs/${V}/`;
  const [{initializeApp},m]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js")]);A=m;auth=m.getAuth(initializeApp(firebaseConfig));
- m.onAuthStateChanged(auth,u=>{if(u)location.replace("index.html")});
+ m.onAuthStateChanged(auth,u=>{if(u)location.replace("/app")});
  const nice=e=>({"auth/invalid-credential":"Wrong email or password.","auth/email-already-in-use":"That email already has an account. Try signing in.","auth/weak-password":"Use at least 6 characters.","auth/invalid-email":"That email doesn't look right.","auth/popup-closed-by-user":"Sign-in window was closed.","auth/account-exists-with-different-credential":"This email is already registered with another sign-in method.","auth/too-many-requests":"Too many tries. Wait a moment and try again."})[e.code]||"Something went wrong ("+(e.code||e.message)+").";
  document.querySelectorAll(".sso button").forEach(b=>b.onclick=async()=>{msg("");try{const p=b.dataset.p;const pr=p==="google"?new m.GoogleAuthProvider():new m.OAuthProvider(p==="microsoft"?"microsoft.com":"apple.com");if(p==="apple"){pr.addScope("email");pr.addScope("name")}await m.signInWithPopup(auth,pr)}catch(e){msg(nice(e),"err")}});
  $("#f").onsubmit=async e=>{e.preventDefault();msg("");$("#go").disabled=true;try{const em=$("#email").value.trim(),pw=$("#pw").value;
