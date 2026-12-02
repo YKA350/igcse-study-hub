@@ -4,7 +4,7 @@ if (firebaseConfig) {
   const V = "10.12.2", base = `https://www.gstatic.com/firebasejs/${V}/`;
   const [{ initializeApp }, { getAuth, onAuthStateChanged, signOut }] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js")]);
   const auth = getAuth(initializeApp(firebaseConfig));
-  window.authSignOut = () => signOut(auth).then(() => location.replace("/login"));
+  window.authSignOut = () => signOut(auth).then(() => location.replace("/"));
   window.authToken = () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null);
   onAuthStateChanged(auth, u => {
     if (!u) { location.replace("/"); return; }
