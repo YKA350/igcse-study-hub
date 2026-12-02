@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-subj="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root {
+<!doctype html><html lang="en" data-subj="cs"><head><script src="../../assets/theme.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root {
   --ink: #1E1B3A; --ink2: #4A4668; --muted: #7A7598; --line: #E6E2F5;
   --bg: #F4F2FF; --card: #FFFFFF; --soft: #F1EFFB;
   --pink: #FF8FB1; --pink-l: #FFE3EC; --yellow: #FFC94D; --yellow-l: #FFF3D1;
@@ -116,7 +116,73 @@ html[data-subj="humanbio"]{--c:#D6336C;--c-d:#A61E4D;--c-l:#FFDEEB;--c-ll:#FFF0F
 .worked .step i{min-width:0!important;font-size:.85rem!important;color:var(--c-d)!important}
 .worked .step i::before{content:"Step " counter(st) "";display:block;font-weight:900;color:var(--c)}
 .worked .ans{display:block!important;margin-top:10px;padding:8px 14px!important;border-radius:10px!important;font-size:1.25rem!important}
-.worked .ans::before{content:"Answer:  "}</style><script src="../../assets/protect.js"></script></head><body>
+.worked .ans::before{content:"Answer:  "}</style><script src="../../assets/protect.js"></script><style id="gs-dark">html[data-theme=dark]{color-scheme:dark;--ink:#EEEBFF;--ink2:#CFCAEC;--muted:#A7A2C7;--line:#2E2A47;--bg:#13111F;--card:#1D1A2E;--soft:#262240;--bg2:#262240;--pink-l:#3B2034;--yellow-l:#3A311C;--mint-l:#163A2E;--sky-l:#172C47;--lilac-l:#29234F;--peach-l:#3D271C;--red-l:#43202A;--green-l:#173A28;--sh:0 4px 10px rgba(0,0,0,.25),0 18px 44px rgba(0,0,0,.35);background:var(--bg)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){color-scheme:dark;--ink:#EEEBFF;--ink2:#CFCAEC;--muted:#A7A2C7;--line:#2E2A47;--bg:#13111F;--card:#1D1A2E;--soft:#262240;--bg2:#262240;--pink-l:#3B2034;--yellow-l:#3A311C;--mint-l:#163A2E;--sky-l:#172C47;--lilac-l:#29234F;--peach-l:#3D271C;--red-l:#43202A;--green-l:#173A28;--sh:0 4px 10px rgba(0,0,0,.25),0 18px 44px rgba(0,0,0,.35);background:var(--bg)}}
+html[data-theme=dark][data-subj="biology"]{--c-d:#88D0B6;--c-t:#5EBE9C;--c-l:#1A4241;--c-ll:#1C2B36;--bg:#131823}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="biology"]{--c-d:#88D0B6;--c-t:#5EBE9C;--c-l:#1A4241;--c-ll:#1C2B36;--bg:#131823}}
+html[data-theme=dark][data-subj="chemistry"]{--c-d:#86C7D8;--c-t:#5BB3C9;--c-l:#183D55;--c-ll:#1B293F;--bg:#131726}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="chemistry"]{--c-d:#86C7D8;--c-t:#5BB3C9;--c-l:#183D55;--c-ll:#1B293F;--bg:#131726}}
+html[data-theme=dark][data-subj="maths"]{--c-d:#F4AC86;--c-t:#EF8E5A;--c-l:#5A2D24;--c-ll:#37222A;--bg:#1E151E}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="maths"]{--c-d:#F4AC86;--c-t:#EF8E5A;--c-l:#5A2D24;--c-ll:#37222A;--bg:#1E151E}}
+html[data-theme=dark][data-subj="physics"]{--c-d:#9DADED;--c-t:#7A8FE7;--c-l:#262E62;--c-ll:#212244;--bg:#151528}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="physics"]{--c-d:#9DADED;--c-t:#7A8FE7;--c-l:#262E62;--c-ll:#212244;--bg:#151528}}
+html[data-theme=dark][data-subj="geography"]{--c-d:#95C49E;--c-t:#6FAF7C;--c-l:#213C33;--c-ll:#1F2930;--bg:#141721}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="geography"]{--c-d:#95C49E;--c-t:#6FAF7C;--c-l:#213C33;--c-ll:#1F2930;--bg:#141721}}
+html[data-theme=dark][data-subj="humanbio"]{--c-d:#E092AE;--c-t:#D66B90;--c-l:#4E1D3C;--c-ll:#321B34;--bg:#1C1222}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="humanbio"]{--c-d:#E092AE;--c-t:#D66B90;--c-l:#4E1D3C;--c-ll:#321B34;--bg:#1C1222}}
+html[data-theme=dark][data-subj="cs"]{--c-d:#B8A4F4;--c-t:#9E83EF;--c-l:#362866;--c-ll:#282046;--bg:#181429}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="cs"]{--c-d:#B8A4F4;--c-t:#9E83EF;--c-l:#362866;--c-ll:#282046;--bg:#181429}}
+html[data-theme=dark] .fig,html[data-theme=dark] body svg{color-scheme:light;--ink:#1E1B3A;--ink2:#4A4668;--muted:#7A7598;--line:#E6E2F5;--card:#FFFFFF;--soft:#F1EFFB;--bg2:#eef;--pink-l:#FFE3EC;--yellow-l:#FFF3D1;--mint-l:#DDF7EE;--sky-l:#DDEEFF;--lilac-l:#ECE8FF;--peach-l:#FFE8DA;--red-l:#FFE1E3;--green-l:#DCF5E8;color:var(--ink)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .fig,html:not([data-theme=light]) body svg{color-scheme:light;--ink:#1E1B3A;--ink2:#4A4668;--muted:#7A7598;--line:#E6E2F5;--card:#FFFFFF;--soft:#F1EFFB;--bg2:#eef;--pink-l:#FFE3EC;--yellow-l:#FFF3D1;--mint-l:#DDF7EE;--sky-l:#DDEEFF;--lilac-l:#ECE8FF;--peach-l:#FFE8DA;--red-l:#FFE1E3;--green-l:#DCF5E8;color:var(--ink)}}
+html[data-theme=dark][data-subj="biology"] .fig,html[data-theme=dark][data-subj="biology"] body svg{--c-d:#0B7A53;--c-l:#D9F4E9;--c-ll:#F0FBF6}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="biology"] .fig,html:not([data-theme=light])[data-subj="biology"] body svg{--c-d:#0B7A53;--c-l:#D9F4E9;--c-ll:#F0FBF6}}
+html[data-theme=dark][data-subj="chemistry"] .fig,html[data-theme=dark][data-subj="chemistry"] body svg{--c-d:#0A6C86;--c-l:#D7F0F7;--c-ll:#EFF9FC}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="chemistry"] .fig,html:not([data-theme=light])[data-subj="chemistry"] body svg{--c-d:#0A6C86;--c-l:#D7F0F7;--c-ll:#EFF9FC}}
+html[data-theme=dark][data-subj="maths"] .fig,html[data-theme=dark][data-subj="maths"] body svg{--c-d:#C2410C;--c-l:#FFE8D9;--c-ll:#FFF4EC}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="maths"] .fig,html:not([data-theme=light])[data-subj="maths"] body svg{--c-d:#C2410C;--c-l:#FFE8D9;--c-ll:#FFF4EC}}
+html[data-theme=dark][data-subj="physics"] .fig,html[data-theme=dark][data-subj="physics"] body svg{--c-d:#2A43AE;--c-l:#E0E6FF;--c-ll:#F2F4FF}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="physics"] .fig,html:not([data-theme=light])[data-subj="physics"] body svg{--c-d:#2A43AE;--c-l:#E0E6FF;--c-ll:#F2F4FF}}
+html[data-theme=dark][data-subj="geography"] .fig,html[data-theme=dark][data-subj="geography"] body svg{--c-d:#1F6B2E;--c-l:#DDF3E1;--c-ll:#F1FAF3}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="geography"] .fig,html:not([data-theme=light])[data-subj="geography"] body svg{--c-d:#1F6B2E;--c-l:#DDF3E1;--c-ll:#F1FAF3}}
+html[data-theme=dark][data-subj="humanbio"] .fig,html[data-theme=dark][data-subj="humanbio"] body svg{--c-d:#9C1B49;--c-l:#FCE1EB;--c-ll:#FEF3F7}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="humanbio"] .fig,html:not([data-theme=light])[data-subj="humanbio"] body svg{--c-d:#9C1B49;--c-l:#FCE1EB;--c-ll:#FEF3F7}}
+html[data-theme=dark][data-subj="cs"] .fig,html[data-theme=dark][data-subj="cs"] body svg{--c-d:#5530C4;--c-l:#E8E0FD;--c-ll:#F5F2FF}
+@media (prefers-color-scheme:dark){html:not([data-theme=light])[data-subj="cs"] .fig,html:not([data-theme=light])[data-subj="cs"] body svg{--c-d:#5530C4;--c-l:#E8E0FD;--c-ll:#F5F2FF}}
+html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) body{background:var(--bg);color:var(--ink)}}
+html[data-theme=dark] .fig{background:#E7E4F4;border-color:transparent}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .fig{background:#E7E4F4;border-color:transparent}}
+html[data-theme=dark] body svg:not(.fig svg){background:#E7E4F4;border-radius:10px}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) body svg:not(.fig svg){background:#E7E4F4;border-radius:10px}}
+html[data-theme=dark] .icon[style*="#fff"]{background:#E7E4F4!important}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .icon[style*="#fff"]{background:#E7E4F4!important}}
+html[data-theme=dark] .card{background:var(--soft)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .card{background:var(--soft)}}
+html[data-theme=dark] .worked,html[data-theme=dark] .eq,html[data-theme=dark] .flow>div{background:var(--card)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .worked,html:not([data-theme=light]) .eq,html:not([data-theme=light]) .flow>div{background:var(--card)}}
+html[data-theme=dark] .sub em,html[data-theme=dark] .def .term,html[data-theme=dark] .test .a,html[data-theme=dark] .worked .step i{color:var(--c-t)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .sub em,html:not([data-theme=light]) .def .term,html:not([data-theme=light]) .test .a,html:not([data-theme=light]) .worked .step i{color:var(--c-t)!important}}
+html[data-theme=dark] [style*="color:var(--c);"],html[data-theme=dark] [style$="color:var(--c)"]{color:var(--c-t)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) [style*="color:var(--c);"],html:not([data-theme=light]) [style$="color:var(--c)"]{color:var(--c-t)!important}}
+html[data-theme=dark] .tag[style*="background:var(--yellow)"]{color:#1E1B3A!important}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .tag[style*="background:var(--yellow)"]{color:#1E1B3A!important}}
+html[data-theme=dark] td[style*="#8B5A2B"]{color:#E0A86E!important}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) td[style*="#8B5A2B"]{color:#E0A86E!important}}
+html[data-theme=dark] td[style*="#3B6FD8"]{color:#8FB0FF!important}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) td[style*="#3B6FD8"]{color:#8FB0FF!important}}
+html[data-theme=dark] .snav{background:var(--bg)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .snav{background:var(--bg)}}
+html[data-theme=dark] .snav button{background:var(--card);color:var(--ink);border-color:var(--line)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .snav button{background:var(--card);color:var(--ink);border-color:var(--line)}}
+html[data-theme=dark] .snav button.on{background:var(--c);border-color:var(--c);color:#fff}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .snav button.on{background:var(--c);border-color:var(--c);color:#fff}}
+html[data-theme=dark] .hero .n{background:#F4F2FF;color:var(--c)}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .hero .n{background:#F4F2FF;color:var(--c)}}
+#gs-tt{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:50;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;opacity:.72;box-shadow:0 4px 14px rgba(30,20,80,.18);transition:opacity .15s}
+#gs-tt:hover,#gs-tt:focus-visible{opacity:1}
+body{padding-bottom:72px}
+@media print{#gs-tt{display:none!important}}
+</style><script id="gs-tt-js">document.addEventListener("DOMContentLoaded",function(){var T=window.gsTheme;if(!T||document.getElementById("gs-tt"))return;var b=document.createElement("button");b.id="gs-tt";b.type="button";b.setAttribute("aria-label","Switch light/dark mode");function u(){var d=T.get()==="dark";b.textContent=d?"\u2600\uFE0F":"\uD83C\uDF19";b.title=d?"Light mode":"Dark mode";}b.onclick=function(){T.toggle();};window.addEventListener("gs-theme",u);u();document.body.appendChild(b);});</script></head><body>
 <div class="hero"><div class="n">6</div><div><h1>Making programs easy to read</h1><p>Computer Science · Programming · Last-minute notes · Book pages 51–53</p></div></div>
 <div class="snav"><button type="button">Summary</button><button type="button">6.1 Why readability matters</button><button type="button">6.2 Four techniques</button><button type="button">Test yourself</button></div><div class="cols"><div class="part"><div class="nutshell"><h4>Chapter in a nutshell</h4><ul style="margin:0;padding:0"><li>Readable code is easier to understand, share and fix.</li><li>Four techniques: comments, descriptive names, indentation and white space.</li><li>Programmers work in teams, so a standard style matters.</li></ul></div><div class="pn"><button type="button" data-to="-1" disabled>◀ Back</button><button type="button" data-to="1">Next ▶</button></div></div><div class="part"><div class="sec"><b>1</b><span>Why readability matters</span></div><div class="blk"><div class="sub">Why readability matters</div><ol class="nums"><li>Developers work in teams, each writing a different part. They must understand each other's code, especially when fixing errors.</li><li>You forget quickly, so readable code helps you too.</li><li>Complex programs have many variables, subprograms, nested loops and selections, so they are hard to read without good style.</li><li>Large programs such as Windows have around 50 million lines of code.</li></ol><div class="tip"><b>Exam tip</b>A poor example uses names like Num1 and Num2, no blank lines and no comments. Better: userChoice and computerChoice with comments for each block.</div></div><div class="pn"><button type="button" data-to="0">◀ Back</button><button type="button" data-to="2">Next ▶</button></div></div><div class="part"><div class="sec"><b>2</b><span>Four techniques</span></div><div class="blk"><div class="sub">Four techniques</div><table class="t"><tr><th>Technique</th><th>Description</th></tr><tr><td>Comments</td><td>Explain what each part of the program does</td></tr><tr><td>Descriptive names</td><td>Identifiers for variables, constants and subprograms show their purpose</td></tr><tr><td>Indentation</td><td>Shows where each block of code starts and finishes. In Python wrong indentation stops the program or gives wrong results</td></tr><tr><td>White space</td><td>Blank lines between blocks make them stand out</td></tr></table></div><div class="blk"><div class="sub">Writing comments</div><ol class="nums"><li>Python: start each comment line with #.</li><li>Java and C#: // for a single line, /* … */ for several lines.</li><li>A block of code is a grouping of two or more statements.</li></ol></div><div class="blk"><div class="sub">Practice tasks in the book</div><ol class="nums"><li>Rewrite a Blast Off countdown algorithm with comments and indentation.</li><li>Design a calculator program: choose add, subtract, multiply or divide, input two numbers, show the result and offer another calculation.</li><li>Explain why readability is important and outline the four techniques.</li></ol></div><div class="pn"><button type="button" data-to="1">◀ Back</button><button type="button" data-to="3">Next ▶</button></div></div><div class="part"><div class="test"><h4>Test yourself</h4><div class="qq">1. Which is NOT a technique for readable code?<span class="a">Using very short variable names like x</span></div><div class="qq">2. Why does readability matter in teams?<span class="a">Others must understand and fix each other's code</span></div><div class="qq">3. In Python a comment starts with…<span class="a">#</span></div><div class="qq">4. Indentation shows…<span class="a">Where each block of code starts and ends</span></div><div class="qq">5. Blank lines between blocks are called…<span class="a">White space</span></div></div><div class="pn"><button type="button" data-to="2">◀ Back</button><button type="button" data-to="4" disabled>Next ▶</button></div></div></div><script>(function(){var P=[].slice.call(document.querySelectorAll('.part')),B=[].slice.call(document.querySelectorAll('.snav button'));
 function go(i){P.forEach(function(p,k){p.classList.toggle('on',k==i)});B.forEach(function(b,k){b.classList.toggle('on',k==i)});window.scrollTo(0,0);try{history.replaceState(null,'','#s'+i)}catch(e){}}

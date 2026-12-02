@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en"><head><script src="assets/theme.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GCSE Study – Free IGCSE Revision Notes, Slides &amp; Exam Questions</title><meta name="description" content="Free Edexcel International GCSE (IGCSE) revision: notes, slides, quizzes, exam-style questions and videos for Biology, Chemistry, Physics, Maths, Human Biology, Computer Science and Geography."><meta name="keywords" content="IGCSE revision, Edexcel IGCSE, GCSE revision, IGCSE biology, IGCSE chemistry, IGCSE physics, IGCSE maths, revision notes, exam questions"><meta property="og:title" content="GCSE Study – free IGCSE revision"><meta property="og:description" content="Free Edexcel International GCSE (IGCSE) revision: notes, slides, quizzes, exam-style questions and videos for Biology, Chemistry, Physics, Maths, Human Biology, Computer Science and Geography."><meta property="og:url" content="https://studygcse.vercel.app/app"><meta property="og:type" content="website"><link rel="canonical" href="https://studygcse.vercel.app/app"><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjI0IiBmaWxsPSIjZTA0NTdiIi8+PHBhdGggZD0iTTUwIDE4Yy0xMyAwLTIyIDktMjIgMjEgMCA4IDQgMTMgOCAxOCAyIDMgMyA1IDMgOWgyMmMwLTQgMS02IDMtOSA0LTUgOC0xMCA4LTE4IDAtMTItOS0yMS0yMi0yMXoiIGZpbGw9IiNmZmQ4NGQiLz48cmVjdCB4PSI0MCIgeT0iNjgiIHdpZHRoPSIyMCIgaGVpZ2h0PSI1IiByeD0iMi41IiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iNDMiIHk9Ijc2IiB3aWR0aD0iMTQiIGhlaWdodD0iNSIgcng9IjIuNSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik00NCA0MGw2IDggNi04IiBmaWxsPSJub25lIiBzdHJva2U9IiNlMDQ1N2IiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
@@ -10,19 +10,28 @@
    a subject = unit bands of rounded chapter cards; a reader panel opens a pack, deck, spec list or quiz in-page */
 :root {
   --bg: #F5F3FF; --panel: #FFFFFF; --ink: #1E1B3A; --muted: #6B6788; --line: #E7E4F5; --soft: #F0EEFA;
-  --accent: #6D5DD3; --ok: #12A150; --bad: #E5484D; --on-c: #FFFFFF;
+  --accent: #6D5DD3; --ok: #12A150; --bad: #E5484D; --on-c: #FFFFFF; --out-bg: #FFE3E3; --out-ink: #C92A2A;
   --shadow: 0 2px 4px rgba(40, 30, 110, .04), 0 10px 30px rgba(40, 30, 110, .08);
   --shadow-hi: 0 4px 8px rgba(40, 30, 110, .06), 0 18px 40px rgba(40, 30, 110, .14);
   --r-lg: 28px; --r-md: 20px; --r-sm: 14px;
   --font: "Nunito", "Segoe UI", system-ui, sans-serif;
   --biology: #0F8A5F; --biology-u1: #0F8A5F; --biology-u2: #C0392B; --biology-u3: #2E8B2E; --biology-u4: #1E7FB8; --biology-u5: #7B3FB0; --biology-u6: #B4580C; --chemistry: #0E7490; --chemistry-u1: #1D4ED8; --chemistry-u2: #C2410C; --chemistry-u3: #0F766E; --chemistry-u4: #7E22CE; --physics: #1D4ED8; --physics-u1: #1D4ED8; --physics-u2: #B45309; --physics-u3: #0F766E; --physics-u4: #C2410C; --physics-u5: #475569; --physics-u6: #B91C1C; --physics-u7: #15803D; --physics-u8: #6D28D9; --maths: #D9480F; --maths-u1: #D9480F; --maths-u2: #C2255C; --maths-u3: #7048E8; --maths-u4: #1C7ED6; --maths-u5: #2B8A3E; --maths-u6: #E67700; --humanbio: #C2255C; --humanbio-u1: #C2255C; --humanbio-u2: #E8590C; --humanbio-u3: #1C7ED6; --humanbio-u4: #2B8A3E; --cs: #7048E8; --cs-u1: #7048E8; --cs-u2: #E8590C; --cs-u3: #1C7ED6; --cs-u4: #2B8A3E; --cs-u5: #C2255C; --cs-u6: #0E8FB0; --geography: #2B8A3E; --geography-u1: #1C7ED6; --geography-u2: #E8590C; --geography-u3: #2B8A3E;
 }
-@media (prefers-color-scheme: dark) { :root {
+:root[data-theme=dark] {
   --bg: #13111F; --panel: #1D1A2E; --ink: #EEEBFF; --muted: #A7A2C7; --line: #2E2A47; --soft: #262240;
   --accent: #A99BFF; --ok: #3DD68C; --bad: #FF6B6F; --on-c: #15122A;
   --shadow: 0 2px 4px rgba(0,0,0,.25), 0 10px 30px rgba(0,0,0,.3);
   --shadow-hi: 0 4px 8px rgba(0,0,0,.3), 0 18px 40px rgba(0,0,0,.45);
   --biology: #5FD3A2; --biology-u1: #5FD3A2; --biology-u2: #F38B7E; --biology-u3: #86D07A; --biology-u4: #6CB8F0; --biology-u5: #C39BEA; --biology-u6: #F2AE5A; --chemistry: #67D7EA; --chemistry-u1: #7FB0FF; --chemistry-u2: #F9A26C; --chemistry-u3: #5FD3C4; --chemistry-u4: #CFA0F5; --physics: #6EA8FE; --physics-u1: #6EA8FE; --physics-u2: #F0B35A; --physics-u3: #4FD1C5; --physics-u4: #FB8B4B; --physics-u5: #A3B1C6; --physics-u6: #F87171; --physics-u7: #6EE7A0; --physics-u8: #B9A2F7; --maths: #FF9F6B; --maths-u1: #FF9F6B; --maths-u2: #F783AC; --maths-u3: #B197FC; --maths-u4: #74C0FC; --maths-u5: #8CE99A; --maths-u6: #FFC078; --humanbio: #FF8FB1; --humanbio-u1: #FF8FB1; --humanbio-u2: #FFA94D; --humanbio-u3: #74C0FC; --humanbio-u4: #8CE99A; --cs: #B197FC; --cs-u1: #B197FC; --cs-u2: #FFA94D; --cs-u3: #74C0FC; --cs-u4: #8CE99A; --cs-u5: #FF8FB1; --cs-u6: #66D9E8; --geography: #8CE99A; --geography-u1: #74C0FC; --geography-u2: #FFA94D; --geography-u3: #8CE99A;
+  --out-bg: #3A1F2A; --out-ink: #FF9A9E;
+  color-scheme: dark }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
+  --bg: #13111F; --panel: #1D1A2E; --ink: #EEEBFF; --muted: #A7A2C7; --line: #2E2A47; --soft: #262240;
+  --accent: #A99BFF; --ok: #3DD68C; --bad: #FF6B6F; --on-c: #15122A;
+  --shadow: 0 2px 4px rgba(0,0,0,.25), 0 10px 30px rgba(0,0,0,.3);
+  --shadow-hi: 0 4px 8px rgba(0,0,0,.3), 0 18px 40px rgba(0,0,0,.45);
+  --biology: #5FD3A2; --biology-u1: #5FD3A2; --biology-u2: #F38B7E; --biology-u3: #86D07A; --biology-u4: #6CB8F0; --biology-u5: #C39BEA; --biology-u6: #F2AE5A; --chemistry: #67D7EA; --chemistry-u1: #7FB0FF; --chemistry-u2: #F9A26C; --chemistry-u3: #5FD3C4; --chemistry-u4: #CFA0F5; --physics: #6EA8FE; --physics-u1: #6EA8FE; --physics-u2: #F0B35A; --physics-u3: #4FD1C5; --physics-u4: #FB8B4B; --physics-u5: #A3B1C6; --physics-u6: #F87171; --physics-u7: #6EE7A0; --physics-u8: #B9A2F7; --maths: #FF9F6B; --maths-u1: #FF9F6B; --maths-u2: #F783AC; --maths-u3: #B197FC; --maths-u4: #74C0FC; --maths-u5: #8CE99A; --maths-u6: #FFC078; --humanbio: #FF8FB1; --humanbio-u1: #FF8FB1; --humanbio-u2: #FFA94D; --humanbio-u3: #74C0FC; --humanbio-u4: #8CE99A; --cs: #B197FC; --cs-u1: #B197FC; --cs-u2: #FFA94D; --cs-u3: #74C0FC; --cs-u4: #8CE99A; --cs-u5: #FF8FB1; --cs-u6: #66D9E8; --geography: #8CE99A; --geography-u1: #74C0FC; --geography-u2: #FFA94D; --geography-u3: #8CE99A;
+  --out-bg: #3A1F2A; --out-ink: #FF9A9E;
   color-scheme: dark } }
 * { box-sizing: border-box; }
 html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 80px); -webkit-text-size-adjust: 100%; }
@@ -62,10 +71,10 @@ a { color: inherit; }
 .hero h1 { font: 900 clamp(28px, 5vw, 46px)/1.1 var(--font); margin: 0; letter-spacing: -0.5px; max-width: 18ch; text-wrap: balance; }
 .hero p { margin: 10px 0 0; max-width: 58ch; font-size: clamp(15px, 2vw, 17px); opacity: .95; font-weight: 600; }
 .hero .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
-.search { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.95); color: #1E1B3A; border-radius: 999px; padding: 11px 18px;
+.search { display: flex; align-items: center; gap: 10px; background: color-mix(in srgb, var(--panel) 95%, transparent); color: var(--ink); border-radius: 999px; padding: 11px 18px;
   min-width: 0; flex: 1 1 260px; max-width: 460px; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
-.search input { border: 0; outline: none; background: transparent; color: #1E1B3A; font: 700 15px var(--font); width: 100%; min-width: 0; }
-.search input::placeholder { color: #7A7598; }
+.search input { border: 0; outline: none; background: transparent; color: var(--ink); font: 700 15px var(--font); width: 100%; min-width: 0; }
+.search input::placeholder { color: var(--muted); }
 .hbtn { font: 800 15px var(--font); color: var(--hero-ink, #4B3DB8); background: var(--on-c); border-radius: 999px; padding: 11px 18px; text-decoration: none;
   white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.12); display: inline-flex; gap: 8px; align-items: center; }
 .hbtn.ghost { background: color-mix(in srgb, var(--on-c) 18%, transparent); color: var(--on-c); box-shadow: none; }
@@ -78,7 +87,7 @@ a { color: inherit; }
 .chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
 .chip[aria-pressed="true"] { background: var(--c, var(--ink)); color: var(--on-c); }
 .chip[aria-pressed="true"] i { background: var(--on-c); }
-.chip:focus-visible, .btn:focus-visible, .tab:focus-visible, .opt:focus-visible, .hbtn:focus-visible, .search:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.chip:focus-visible, .btn:focus-visible, .tab:focus-visible, .tab.nav:focus-visible, .opt:focus-visible, .hbtn:focus-visible, .search:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 /* ---------- home subject cards ---------- */
 .subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
@@ -86,19 +95,20 @@ a { color: inherit; }
 .scard.soon .soonin { padding: 28px; } .scard.soon .em { font-size: 54px; display: block; margin-bottom: 8px; } .scard.soon h2 { margin: 0 0 6px; font-size: 22px; } .scard.soon p { margin: 0; color: var(--muted, #6a6590); font-weight: 700; }
 
 #chooser { position: fixed; inset: 0; z-index: 100; background: rgba(30,20,70,.55); display: grid; place-items: center; padding: 16px; backdrop-filter: blur(4px); }
-.chbox { background: var(--panel, #fff); border-radius: 24px; padding: 26px; max-width: 560px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.3); max-height: 92vh; overflow: auto; }
+.chbox { color: var(--ink); background: var(--panel, #fff); border-radius: 24px; padding: 26px; max-width: 560px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.3); max-height: 92vh; overflow: auto; }
 .chbox h2 { margin: 0 0 6px; font: 900 26px var(--font); } .chbox p { margin: 0 0 16px; color: var(--muted, #666); font-weight: 600; }
 .chgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-.chopt { display: flex; align-items: center; gap: 10px; padding: 13px 15px; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--c) 30%, transparent); cursor: pointer; font: 800 16px var(--font); }
-.chopt:has(input:checked) { background: var(--c); color: #fff; border-color: var(--c); } .chopt input { accent-color: #fff; width: 18px; height: 18px; }
-.chfoot { display: flex; align-items: center; gap: 10px; margin-top: 18px; } .chfoot #chmsg { flex: 1; color: #c92a2a; font-weight: 700; font-size: 14px; }
-.chfoot button { font: 800 15px var(--font); border: 0; border-radius: 999px; padding: 11px 20px; cursor: pointer; background: #eee; }
-.chfoot #chsave { background: var(--accent, #6D5DD3); color: #fff; }
+.chopt { color: var(--ink); display: flex; align-items: center; gap: 10px; padding: 13px 15px; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--c) 30%, transparent); cursor: pointer; font: 800 16px var(--font); }
+.chopt:has(input:checked) { background: var(--c); color: var(--on-c); border-color: var(--c); } .chopt input { accent-color: var(--on-c); width: 18px; height: 18px; }
+.chfoot { display: flex; align-items: center; gap: 10px; margin-top: 18px; } .chfoot #chmsg { flex: 1; color: var(--bad); font-weight: 700; font-size: 14px; }
+.chfoot button { font: 800 15px var(--font); border: 0; border-radius: 999px; padding: 11px 20px; cursor: pointer; background: var(--soft); color: var(--ink); }
+.chfoot #chsave { background: var(--accent, #6D5DD3); color: var(--on-c); }
 .cbtns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .navdiv { width: 2px; align-self: stretch; min-height: 26px; margin: 0 8px; border-radius: 2px; background: color-mix(in srgb, var(--ink, #1b1740) 18%, transparent); }
 .tab.nav.acc { border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); background: transparent; }
 .tab.nav.who { background: transparent; box-shadow: none; cursor: default; }
-.tab.nav.out { background: #FFE3E3; color: #C92A2A; }
+.tab.nav.out { background: var(--out-bg); color: var(--out-ink); }
+.tab.nav.theme { width: 40px; height: 40px; padding: 0; justify-content: center; font-size: 18px; line-height: 1; border-radius: 50%; }
 .navsp { flex: 1; min-width: 8px; } .tab.nav { border: 0; cursor: pointer; white-space: nowrap; flex: none; }
 .faq { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
 .faq details { background: var(--panel); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow); }
@@ -294,10 +304,14 @@ let subj = null, unitFilter = 0, query = "", page = null;
 function tabs() {
   $("#tabs").innerHTML = `<a class="logo" href="#home"><svg class="lgo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#e0457b"/><path d="M50 18c-13 0-22 9-22 21 0 8 4 13 8 18 2 3 3 5 3 9h22c0-4 1-6 3-9 4-5 8-10 8-18 0-12-9-21-22-21z" fill="#ffd84d"/><rect x="40" y="68" width="20" height="5" rx="2.5" fill="#fff"/><rect x="43" y="76" width="14" height="5" rx="2.5" fill="#fff"/><path d="M44 40l6 8 6-8" fill="none" stroke="#e0457b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Study Hub</span></a>` + acctNav();
 }
+function themeIcon() { return window.gsTheme && gsTheme.get() === "dark" ? "☀️" : "🌙"; }
+function themeBtn() { return `<button class="tab nav theme" id="themeBtn" type="button" aria-label="Switch light/dark mode" title="Switch light/dark mode">${themeIcon()}</button>`; }
+document.addEventListener("click", e => { if (e.target.closest("#themeBtn") && window.gsTheme) gsTheme.toggle(); });
+window.addEventListener("gs-theme", () => { const b = document.getElementById("themeBtn"); if (b) b.textContent = themeIcon(); });
 function acctNav() {
   const nv = (id, label) => `<a class="tab nav" href="#${id}" ${page === id ? 'aria-current="page"' : ""} style="--c:var(--accent)">${label}</a>`;
   const u = window.authUser, nm = u ? (u.displayName || u.email || "").split(/[ @]/)[0] : "";
-  return `<span class="navsp"></span>` + nv("support", "💬 Support") +
+  return `<span class="navsp"></span>` + nv("support", "💬 Support") + themeBtn() +
     (u ? `<span class="navdiv" aria-hidden="true"></span><button class="tab nav acc" id="mysubj" type="button">🎯 My subjects</button><span class="navdiv" aria-hidden="true"></span><button class="tab nav out" id="acct" type="button" title="${esc(u.email || "")}">⎋ Log out</button>` : "");
 }
 document.addEventListener("click", e => { const c = e.target.closest("#copyem"); if (c) { const done = () => { c.textContent = "✔ Copied"; setTimeout(() => c.textContent = "📋 Copy address", 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(c.dataset.em).then(done, done); else done(); } const b = e.target.closest("#acct"); if (b && window.authSignOut) window.authSignOut(); });

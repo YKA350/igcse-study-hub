@@ -3,7 +3,8 @@
   const S = [...document.querySelectorAll('#stage > section')], st = document.getElementById('stage');
   document.body.insertAdjacentHTML('beforeend',
     '<div id="prog"></div><div id="notes"></div><div id="nav"><button id="prev" aria-label="Previous slide">◀</button><span id="count"></span>' +
-    '<button id="next" aria-label="Next slide">▶</button><span id="ttl"></span><button id="nbtn">Notes</button><button id="fs">Full screen</button></div>');
+    '<button id="next" aria-label="Next slide">▶</button><span id="ttl"></span><button id="nbtn">Notes</button><button id="fs">Full screen</button>' +
+    '<button id="gs-tt" type="button" aria-label="Switch light/dark mode"></button></div>');
   document.getElementById('ttl').textContent = document.title;
   let i = 0;
   try { const h = parseInt(location.hash.slice(1)); if (h > 0 && h <= S.length) i = h - 1; } catch (e) {}
@@ -52,6 +53,14 @@
   let tx = null;
   addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
   addEventListener('touchend', e => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 40) show(d < 0 ? i + 1 : i - 1); tx = null; });
+  /* light/dark toggle: shows the mode it switches TO; follows changes from the app via theme.js events */
+  (function () {
+    const b = document.getElementById('gs-tt'), T = window.gsTheme;
+    if (!T) { b.style.display = 'none'; return; }
+    const upd = () => { const d = T.get() === 'dark'; b.textContent = d ? '\u2600\uFE0F' : '\uD83C\uDF19'; b.title = d ? 'Light mode' : 'Dark mode'; };
+    b.onclick = e => { e.stopPropagation(); T.toggle(); };
+    addEventListener('gs-theme', upd); upd();
+  })();
   try { if (window.self !== window.top) document.getElementById('fs').style.display = 'none'; } catch (e) {}
   addEventListener('resize', fit); fit(); show(i);
 })();
