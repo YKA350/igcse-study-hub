@@ -7,6 +7,8 @@
   function sys() { return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
   function apply(t) { if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); }
   apply(saved());
+  // inside the app's reader the app's own toggle is used, so hide the page's extra one
+  try { if (window.self !== window.top) { root.classList.add('gs-framed'); var st = document.createElement('style'); st.textContent = '.gs-framed #gs-tt{display:none!important}'; (document.head || root).appendChild(st); } } catch (e) {}
   window.gsTheme = {
     get: function () { return saved() || sys(); },
     set: function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); window.dispatchEvent(new Event('gs-theme')); },
