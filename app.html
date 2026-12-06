@@ -584,7 +584,7 @@ async function reviewAsk(manual) {
     if (BAD_WORDS.test(t)) { err.textContent = "Please keep it friendly. Rude words aren't allowed."; return; }
     const go = d.querySelector("#rvGo"); go.disabled = true;
     try { await window.gsReviews.save({name: reviewName(), rating, text: t}); save(RK, {done: 1}); prog(p => { p.reviewed = 1; }); checkBadges(); close(); toast("Thank you! Your review is live 💜"); }
-    catch (x) { go.disabled = false; err.textContent = "Couldn't post it. Check your connection and try again."; }
+    catch (x) { go.disabled = false; const c = (x && (x.code || x.message)) || ""; err.textContent = /permission/i.test(c) ? "Couldn't post it (permission denied). Reviews need to be switched on in Firebase." : "Couldn't post it. Check your connection and try again." + (c ? " (" + String(c).slice(0, 60) + ")" : ""); }
   };
   stars[Math.max(0, rating - 1)].focus();
 }
