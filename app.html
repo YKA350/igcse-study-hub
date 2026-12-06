@@ -403,6 +403,14 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0; 
 .reader-bar .rd-bub.bub { width: 56px; height: 56px; flex: none; margin: -6px 2px -6px auto; }
 @media (max-width: 700px) { .reader-bar .rd-bub.bub { width: 44px; height: 44px; margin: 0 0 0 auto; } }
 .rate-row { margin: 16px 0 6px; } .rate-row .btn { font-size: 15px; }
+.cq { max-width: 860px; margin: 0 auto; padding: 18px 16px 120px; } .cq-load { text-align: center; color: var(--muted); font-weight: 800; padding: 40px 0; }
+.cq-top { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; } .cq-top h3 { margin: 0 0 2px; font-size: 22px; } .cq-top p { margin: 0; color: var(--muted); font-weight: 700; }
+.cq-tools { display: flex; gap: 8px; } .cq-ch { background: var(--panel); border-radius: var(--r-md, 20px); box-shadow: var(--shadow); padding: 6px 8px 8px; margin-bottom: 12px; }
+.cq-chh { display: flex; gap: 10px; align-items: center; padding: 10px 10px 6px; font-weight: 900; cursor: pointer; } .cq-chh span { color: var(--muted); font-weight: 800; }
+.cq-grp { display: grid; gap: 4px; } .cq-row { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; cursor: pointer; font-weight: 700; } .cq-row:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.cq-row input, .cq-chh input { width: 20px; height: 20px; accent-color: var(--accent, #6C4CF1); flex: none; } .cq-code { font-weight: 900; min-width: 44px; color: var(--accent, #6C4CF1); } .cq-t { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; } .cq-row i { font-style: normal; color: var(--muted); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.cq-foot { position: sticky; bottom: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; background: var(--panel); border-radius: 22px; box-shadow: 0 10px 34px rgba(40, 20, 120, .22); padding: 12px 14px; margin-top: 16px; }
+.cq-count { font-weight: 800; color: var(--muted); } .cq-count b { color: var(--ink); } .cq-n { display: flex; gap: 6px; } .chip { border: 2px solid var(--line, #ddd); background: transparent; color: inherit; font: inherit; font-weight: 900; border-radius: 999px; padding: 6px 13px; cursor: pointer; } .chip.on { background: var(--accent, #6C4CF1); border-color: var(--accent, #6C4CF1); color: #fff; }
 .bgrp { font: 900 17px var(--font); margin: 22px 0 10px; } .bgrp small { font: 800 13px var(--font); color: var(--muted); margin-left: 6px; }
 .bdg { background: var(--panel); border-radius: var(--r-md); box-shadow: var(--shadow); padding: 14px 12px; text-align: center; min-width: 0; }
 .bdg .ic { font-size: 34px; line-height: 1.1; display: block; }
@@ -635,7 +643,7 @@ function header() {
     h.innerHTML = `${blobs}${MASCOT_TOP}<h1>${d.icon} IGCSE ${d.name}</h1>
       <p>Pearson Edexcel International GCSE ${d.name} (${d.code}) · ${d.units.length} units · ${d.ch.length} chapters</p>
       <div class="row"><label class="search" for="q"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Search chapters or spec points" autocomplete="off"></label>
-        ${EXAM[subj] ? `<a class="hbtn" href="#${subj}-exam">📝 Exam questions</a>` : ""}${(window.SITE && SITE.videos && SITE.videos[subj]) ? `<a class="hbtn" href="${SITE.videos[subj]}" target="_blank" rel="noopener">▶ Watch videos</a>` : ""}<a class="hbtn" href="#${subj}-quiz">⚡ Mixed quiz</a><a class="hbtn ghost" href="#${subj}-spec">✓ Spec checklist</a></div>`;
+        ${EXAM[subj] ? `<a class="hbtn" href="#${subj}-exam">📝 Exam questions</a>` : ""}${(window.SITE && SITE.videos && SITE.videos[subj]) ? `<a class="hbtn" href="${SITE.videos[subj]}" target="_blank" rel="noopener">▶ Watch videos</a>` : ""}<a class="hbtn" href="#${subj}-quiz">⚡ Mixed quiz</a><a class="hbtn" href="#${subj}-custom">🎯 Custom quiz</a><a class="hbtn ghost" href="#${subj}-spec">✓ Spec checklist</a></div>`;
   }
   if (animNext) h.querySelectorAll("[data-to]").forEach(e => countUp(e));
   const q = $("#q"); q.value = query;
@@ -1212,7 +1220,7 @@ const qtopHtml = bump => `<div class="qtop"><span>Question ${QZ.i + 1} of ${QZ.i
 function drawQ() {
   const it = QZ.items[QZ.i], d = DATA[it.s || QZ.s], c = chap(it.s || QZ.s, it.ch);
   $("#quiz").innerHTML = `${qtopHtml(false)}
-    <div class="qcard enter"><div class="from">${QZ.weak ? d.icon + " " + d.name + " · Ch " + it.ch : QZ.n ? "Chapter " + it.ch : "Ch " + it.ch + (c ? " · " + esc(c.title) : "")}</div><h3>${esc(it.text)}</h3></div>
+    <div class="qcard enter"><div class="from">${QZ.weak ? d.icon + " " + d.name + " · Ch " + it.ch : QZ.custom ? esc(it.from || "") + " · Ch " + it.ch : QZ.n ? "Chapter " + it.ch : "Ch " + it.ch + (c ? " · " + esc(c.title) : "")}</div><h3>${esc(it.text)}</h3></div>
     <div class="opts enter">${it.opts.map((o, k) => `<button class="opt" type="button" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("")}</div>
     <div id="fb"></div>`;
   $("#quiz").querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.k));
@@ -1245,7 +1253,7 @@ function finish() {
   if (QZ.n) { const key = `${QZ.s}-${QZ.n}`; const old = bestOf(QZ.s, QZ.n); if (!old || QZ.score / tot > old.s / old.t) { BEST[key] = {s: QZ.score, t: tot}; save("sciQuizBest", BEST); } }
   const msg = pct === 100 ? "Perfect score! 🎉" : pct >= 80 ? "Great work! 🌟" : pct >= 50 ? "Good effort — nearly there 💪" : "Keep revising — you've got this 📚";
   if (pct >= 90) setTimeout(() => { try { window.gsMascot && gsMascot.mood("wow", pct === 100 ? "Perfect! 🎉" : "Brilliant score!"); } catch (e) {} }, 900);
-  const again = QZ.weak ? "#weak" : QZ.n ? `#${QZ.s}-quiz-${QZ.n}` : `#${QZ.s}-quiz`;
+  const again = QZ.custom ? `#${QZ.s}-custom` : QZ.weak ? "#weak" : QZ.n ? `#${QZ.s}-quiz-${QZ.n}` : `#${QZ.s}-quiz`;
   $("#quiz").innerHTML = `<div class="result"><div class="ring" style="--p:${pct}" data-p="${pct}" data-a="${QZ.score}" data-t="${tot}"><div class="num">${QZ.score}/${tot}</div></div><h3>${msg}</h3>
       ${QZ.bestStreak >= 2 ? `<span class="streak">🔥 Best streak this round: ${QZ.bestStreak} in a row</span>` : ""}
       ${QZ.n ? `<div class="meta-line" style="justify-content:center">${bestBadge(QZ.s, QZ.n)}</div>` : ""}
@@ -1435,6 +1443,74 @@ function weakCard() {
     <h3>${n} question${n > 1 ? "s" : ""} to practise</h3><div class="sub">Get each one right twice and it goes away.</div>
     <div class="go"><a class="btn primary" style="--c:var(--bad)" href="#weak">Practise them →</a></div></article>`;
 }
+/* ---- custom quiz: choose spec sections (e.g. 1.1, 1.2, 1.3) and get questions from just those ---- */
+const grpOf = code => { const m = String(code).match(/^(\d+\.\d+)/); return m ? m[1] : String(code); };
+async function loadBank(s) {
+  if (window.__bank && window.__bank[s] !== undefined) return window.__bank[s];
+  window.__bank = window.__bank || {};
+  try { const r = await fetch(`/assets/qs/${s}.json`); window.__bank[s] = r.ok ? await r.json() : null; } catch (e) { window.__bank[s] = null; }
+  return window.__bank[s];
+}
+function cqGroups(s, bank) {
+  const d = DATA[s], out = [];
+  d.ch.forEach(c => {
+    const codes = (d.specmap && d.specmap[c.n]) || [], map = new Map();
+    codes.forEach(code => { const g = grpOf(code), t = (d.spec.find(x => x[0] === code) || [])[1] || ""; if (!map.has(g)) map.set(g, []); map.get(g).push(t); });
+    const rows = [];
+    map.forEach((titles, g) => { const n = bank && bank[g] ? bank[g].length : 0; if (n) rows.push({id: g, label: g, t: titles.filter(Boolean).join(" · "), n, bank: true}); });
+    if (!rows.length) { const n = (QUIZ[s][c.n] || []).length; if (n) rows.push({id: "ch" + c.n, label: "Ch " + c.n, t: c.title, n, bank: false}); }
+    if (rows.length) out.push({c, rows});
+  });
+  return out;
+}
+async function openCustom(s) {
+  const d = DATA[s];
+  showReader(sColor(s), `<div class="reader-bar"><span class="ch">🎯</span><div class="ttl"><h2>Custom quiz</h2><div class="meta">${d.icon} ${d.name} · choose what you're being tested on</div></div><div class="tools"><a class="btn" href="#${s}">✕ Close</a></div></div><div class="cq" id="cq"><p class="cq-load">Loading questions…</p></div>`);
+  const bank = await loadBank(s), groups = cqGroups(s, bank), SK = "gsCustom:" + s, last = load(SK, {sel: [], n: 20});
+  const all = groups.flatMap(g => g.rows.map(r => ({...r, ch: g.c.n})));
+  const root = $("#cq"); if (!root) return;
+  if (!all.length) { root.innerHTML = `<p class="cq-load">No questions here yet.</p>`; return; }
+  root.innerHTML = `<div class="cq-top"><div><h3>Pick your topics</h3><p>Tick the sections your test covers. You get a mix of questions from just those.</p></div>
+      <div class="cq-tools"><button class="btn" id="cqAll" type="button">Select all</button><button class="btn" id="cqNone" type="button">Clear</button></div></div>
+    ${groups.map(g => `<section class="cq-ch"><label class="cq-chh"><input type="checkbox" data-allch="${g.c.n}"><b>Chapter ${g.c.n}</b><span>${esc(g.c.title)}</span></label>
+      <div class="cq-grp">${g.rows.map(r => `<label class="cq-row"><input type="checkbox" data-id="${r.id}" data-ch="${g.c.n}"><span class="cq-code">${esc(r.label)}</span><span class="cq-t">${esc(r.t)}</span><i>${r.n} Qs</i></label>`).join("")}</div></section>`).join("")}
+    <div class="cq-foot" id="cqFoot"><div class="cq-count" id="cqCount"></div><div class="cq-n" id="cqN" role="radiogroup" aria-label="How many questions">${[10, 20, 30, 50].map(n => `<button type="button" class="chip" data-n="${n}">${n}</button>`).join("")}<button type="button" class="chip" data-n="0">All</button></div><button class="btn primary" id="cqGo" type="button">Start quiz →</button></div>`;
+  const boxes = [...root.querySelectorAll("input[data-id]")], chb = [...root.querySelectorAll("input[data-allch]")];
+  let want = last.n == null ? 20 : last.n; boxes.forEach(b => { b.checked = (last.sel || []).includes(b.dataset.id); });
+  function upd() {
+    const sel = boxes.filter(b => b.checked), avail = sel.reduce((a, b) => a + (all.find(r => r.id === b.dataset.id) || {n: 0}).n, 0);
+    chb.forEach(c => { const mine = boxes.filter(b => b.dataset.ch === c.dataset.allch); c.checked = mine.length > 0 && mine.every(b => b.checked); c.indeterminate = !c.checked && mine.some(b => b.checked); });
+    const use = want && want < avail ? want : avail;
+    $("#cqCount").innerHTML = sel.length ? `<b>${sel.length}</b> section${sel.length > 1 ? "s" : ""} · <b>${avail}</b> questions available${want && want < avail ? ` · you'll get ${use}` : ""}` : "Tick at least one section";
+    root.querySelectorAll("#cqN .chip").forEach(c => { const on = +c.dataset.n === want; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on ? "true" : "false"); });
+    $("#cqGo").disabled = !sel.length; save(SK, {sel: sel.map(b => b.dataset.id), n: want});
+  }
+  boxes.forEach(b => b.onchange = upd);
+  chb.forEach(c => c.onchange = () => { boxes.filter(b => b.dataset.ch === c.dataset.allch).forEach(b => b.checked = c.checked); upd(); });
+  $("#cqAll").onclick = () => { boxes.forEach(b => b.checked = true); upd(); };
+  $("#cqNone").onclick = () => { boxes.forEach(b => b.checked = false); upd(); };
+  root.querySelectorAll("#cqN .chip").forEach(c => c.onclick = () => { want = +c.dataset.n; upd(); });
+  $("#cqGo").onclick = () => startCustom(s, all.filter(r => boxes.some(b => b.checked && b.dataset.id === r.id)), want, bank);
+  upd();
+}
+function startCustom(s, rows, want, bank) {
+  const d = DATA[s]; let pool = [];
+  rows.forEach(r => {
+    const src = r.bank ? bank[r.id] : (QUIZ[s][+r.id.slice(2)] || []);
+    src.forEach(q => pool.push({q, ch: r.ch, from: r.bank ? r.id : "Ch " + r.ch}));
+  });
+  const SEEN = load("sciSeen", {}), sk = it => `${s}|c|${it.from}|${it.q[0]}`;
+  const n = want && want < pool.length ? want : pool.length;
+  let fresh = shuffle(pool.filter(it => !SEEN[sk(it)]));
+  if (fresh.length < n) { pool.forEach(it => delete SEEN[sk(it)]); fresh = shuffle(pool); }
+  const items = fresh.slice(0, n); items.forEach(it => SEEN[sk(it)] = 1); save("sciSeen", SEEN);
+  const names = [...new Set(rows.map(r => r.label))], label = names.length > 6 ? names.slice(0, 5).join(", ") + " +" + (names.length - 5) : names.join(", ");
+  QZ = {s, n: 0, custom: label, i: 0, score: 0, streak: 0, bestStreak: 0, log: [], left: 0, poolSize: pool.length,
+    items: items.map(({q, ch, from}) => ({s, ch, k: null, from, text: q[0], answer: q[1], expl: q[5], opts: shuffle([q[1], q[2], q[3], q[4]])}))};
+  showReader(sColor(s), `<div class="reader-bar"><span class="ch">🎯</span><div class="ttl"><h2>Custom quiz</h2><div class="meta">${d.icon} ${d.name} · ${QZ.items.length} questions · ${esc(label)}</div></div>
+    <div class="tools"><button class="btn" id="fullBtn" type="button">⤢ Full screen</button><a class="btn" href="#${s}-custom">✎ Change topics</a><a class="btn" href="#${s}">✕ Close</a></div></div>` + QWRAP);
+  wireBar("", ""); drawQ();
+}
 function startWeak() {
   const list = weakList(); CD = null;
   if (list.length < 4) {
@@ -1570,7 +1646,7 @@ async function drawShare() {
   g.font = `900 250px ${F}`; g.fillText(`${QZ.score}/${tot}`, W / 2, 640);
   g.font = `800 70px ${F}`; g.fillStyle = "#FFE066"; g.fillText(`${pct}%`, W / 2, 735);
   const c = !QZ.weak && QZ.n ? chap(QZ.s, QZ.n) : null;
-  const l1 = QZ.weak ? "Weak spots quiz" : `${DATA[QZ.s].icon} ${DATA[QZ.s].name}`, l2 = QZ.weak ? "" : c ? `Ch ${c.n} · ${c.title}` : "Mixed quiz";
+  const l1 = QZ.weak ? "Weak spots quiz" : `${DATA[QZ.s].icon} ${DATA[QZ.s].name}`, l2 = QZ.weak ? "" : QZ.custom ? "Custom quiz · " + QZ.custom : c ? `Ch ${c.n} · ${c.title}` : "Mixed quiz";
   g.fillStyle = "#fff"; g.font = `900 64px ${F}`; g.fillText(l1, W / 2, 835);
   if (l2) { g.font = `800 44px ${F}`; g.fillStyle = "rgba(255,255,255,.9)"; let t = l2; while (t.length > 3 && g.measureText(t).width > 900) t = t.slice(0, -2); if (t !== l2) t = t.trim() + "…"; g.fillText(t, W / 2, 900); }
   g.font = `900 46px ${F}`; g.fillStyle = "#fff"; g.fillText("GCSE Study", W / 2, 985); g.font = `800 34px ${F}`; g.fillStyle = "rgba(255,255,255,.8)"; g.fillText("studygcse.vercel.app", W / 2, 1036);
@@ -1605,7 +1681,7 @@ function closeReader() {
 function route() {
   const h = location.hash.slice(1);
   page = (h === "quizzes" || h === "support") ? h : null;
-  const m = h.match(/^(biology|chemistry|physics|maths|humanbio|cs|geography)(?:-(ch|slides|spec|quiz|exam|cards)(?:-(\d+))?)?$/);
+  const m = h.match(/^(biology|chemistry|physics|maths|humanbio|cs|geography)(?:-(ch|slides|spec|quiz|exam|cards|custom)(?:-(\d+))?)?$/);
   const ns = m ? m[1] : null;
   if (ns !== subj) { subj = ns; unitFilter = 0; query = ""; }
   if (page) { subj = null; }
@@ -1619,6 +1695,7 @@ function route() {
   else if (m[2] === "cards" && n) openCards(subj, n);
   else if (m[2] === "spec" && n) openSpec(subj, n);
   else if (m[2] === "spec") openAllSpec(subj);
+  else if (m[2] === "custom") { openCustom(subj); }
   else if (m[2] === "quiz") { startQuiz(subj, n); }
   else if (m[2] === "exam" && EXAM[subj]) startExam(subj, n);
   else closeReader();
