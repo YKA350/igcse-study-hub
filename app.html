@@ -755,25 +755,10 @@ function dashHtml() {
 function homeCards() {
   const my = MY();
   return `${dashHtml()}<div class="homegrid">${contCard()}${qotdCard(false)}</div><div class="homerow">${weakCard()}${countdownCard()}</div>
-    <div class="sline"><span>01</span><i></i><span>${my.length} chosen · change them in 🎯 My subjects</span></div><h2 class="sec-title big">Your <span class="serif">subjects</span></h2><div class="subjects">${my.map(s => {
-    const d = DATA[s], done = allDone(s), tot = d.spec.length, pct = Math.round(done / tot * 100);
-    const pages = d.ch.reduce((a, c) => a + c.np, 0);
-    const nq = Object.values(QUIZ[s]).reduce((a, v) => a + v.length, 0);
-    const last = lastSeen(s), lc = d.ch.find(c => c.n === last);
-    return `<article class="scard" style="--c:${sColor(s)}">
-      <div class="top"><span class="blob"></span><span class="em" aria-hidden="true">${d.icon}</span><div class="code">${d.code}</div><h2>${d.name}</h2><p>${d.tagline}</p></div>
-      <div class="body">
-        <div class="stats"><div><b class="num" data-to="${d.ch.length}">${d.ch.length}</b><span>chapters</span></div><div><b class="num" data-to="${d.ch.length}">${d.ch.length}</b><span>${d.noslides ? "notes" : "decks + notes"}</span></div><div><b class="num" data-to="${tot}">${tot}</b><span>${d.bychapter ? "sections" : "spec pts"}</span></div><div><b class="num"${nq ? ` data-to="${nq}"` : ""}>${nq || "∞"}</b><span>${nq ? "quiz Qs" : "fresh quiz Qs"}</span></div></div>
-        <div class="mrow big">${ring(Math.round(d.ch.reduce((a, c) => a + mastery(s, c.n), 0) / d.ch.length), 64, "Subject mastery")}
-          <div class="prog" style="flex:1"><span class="bar"><i style="width:${pct}%"></i></span><span>${done}/${tot} ${d.bychapter && !d.realspec ? "sections" : "spec"} ticked</span>
-            <span style="flex-basis:100%">${d.ch.filter(c => BEST[`${s}-${c.n}`] != null).length}/${d.ch.length} chapter quizzes tried</span></div></div>
-        ${lc ? `<div class="continue">Last opened: <a href="#${s}-ch-${lc.n}">Ch ${lc.n} ${esc(lc.title)}</a></div>` : ""}
-        <div class="actions"><a class="btn primary" href="#${s}">Open ${d.name}</a>${EXAM[s] ? `<a class="btn quiz" href="#${s}-exam">📝 Exam questions</a>` : ""}<a class="btn quiz" href="#${s}-quiz">⚡ Quick quiz</a></div>
-      </div></article>`;
-  }).join("")}</div>${badgesHtml()}${reviewsHtml()}`;
+    ${badgesHtml()}${reviewsHtml()}`;
 }
 function reviewsHtml() {
-  return `<div class="sline"><span>03</span><i></i><span>Student reviews</span></div><h2 class="sec-title big">What students <span class="serif">say</span></h2>
+  return `<div class="sline"><span>02</span><i></i><span>Student reviews</span></div><h2 class="sec-title big">What students <span class="serif">say</span></h2>
     <div data-reviews data-empty="1" data-max="6"></div><div class="rate-row"><button class="btn primary" id="rateBtn" type="button">⭐ Rate GCSE Study</button></div>`;
 }
 
@@ -1608,7 +1593,7 @@ document.addEventListener("click", e => {
 function badgesHtml() {
   const e = earned(), n = BADGES.filter(b => e[b[0]]).length, groups = [...new Set(BADGES.map(b => b[4]))];
   const one = b => `<div class="bdg ${e[b[0]] ? "got" : "locked"}"><span class="ic" aria-hidden="true">${b[1]}</span><b>${b[2]}</b><span class="how">${e[b[0]] ? "Earned " + e[b[0]] : b[3]}</span></div>`;
-  return `<div class="sline"><span>02</span><i></i><span>${n} of ${BADGES.length} earned</span></div><h2 class="sec-title big">Your <span class="serif">achievements</span></h2>
+  return `<div class="sline"><span>01</span><i></i><span>${n} of ${BADGES.length} earned</span></div><h2 class="sec-title big">Your <span class="serif">achievements</span></h2>
     ${groups.map(g => { const l = BADGES.filter(b => b[4] === g); return `<h3 class="bgrp">${g} <small>${l.filter(b => e[b[0]]).length}/${l.length}</small></h3><div class="badges">${l.map(one).join("")}</div>`; }).join("")}`;
 }
 
