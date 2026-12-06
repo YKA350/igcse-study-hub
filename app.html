@@ -920,7 +920,7 @@ function bar(s, c, kind, title, meta, dlLabel) {
   const links = [["pack", "📘 Notes", `#${s}-ch-${c.n}`], ...(DATA[s].noslides ? [] : [["slides", "🖥 Slides", `#${s}-slides-${c.n}`]]), ...(EXAM[s] && EXAM[s][c.n] ? [["exam", "📝 Exam Qs", `#${s}-exam-${c.n}`]] : []), ["quiz", "⚡ Quiz", `#${s}-quiz-${c.n}`], ...((QUIZ[s][c.n] || []).length ? [["cards", "🃏 Cards", `#${s}-cards-${c.n}`]] : []), ["spec", DATA[s].bychapter ? "✓ Sections" : "✓ Spec", `#${s}-spec-${c.n}`]]
     .filter(l => l[0] !== kind).map(l => `<a class="btn" href="${l[2]}">${l[1]}</a>`).join("");
   return `<div class="reader-bar"><span class="ch num">${c.n}</span><div class="ttl"><h2>${esc(title)}</h2><div class="meta">${meta}</div></div>
-    <div data-bub class="rd-bub" data-hi="Take your time 📖|You're doing great!|Tick it off when you're done ✅|Quiz yourself after this! ⚡"></div>
+    ${kind === "pack" || kind === "slides" ? `<div data-bub class="rd-bub" data-hi="Take your time 📖|You're doing great!|Tick it off when you're done ✅|Quiz yourself after this! ⚡"></div>` : ""}
     <div class="tools"><button class="btn" id="fullBtn" type="button">⤢ Full screen</button>
       ${dlLabel ? `<button class="btn" id="dlBtn" type="button">⬇ ${dlLabel}</button>` : ""}${links}<a class="btn" href="#${s}">✕ Close</a></div></div>`;
 }
