@@ -40,10 +40,13 @@
     '.bub.wave .arm.r{animation:gswave .55s ease-in-out 4}.bub.think .arm.r{transform:rotate(-70deg) translate(2px,-6px)}' +
     '.bub .brow,.bub .star,.bub .sweat{display:none}.bub.sad .brow.w,.bub.think .brow.t{display:block}.bub.sad .sweat{display:block;animation:gssweat 1.4s ease-in 1}' +
     '.bub.wow .star{display:block;animation:gstwinkle .6s ease-in-out infinite alternate}.bub.wow .eyes,.bub.wow .hap{display:none}.bub.think .pup{transform:translate(-3px,-3px)}' +
+'.bub .paper{display:none;transform-box:fill-box;transform-origin:50% 100%}.bub.mark .paper{display:block;animation:gspaper .5s cubic-bezier(.3,1.5,.5,1)}.bub.mark .m-n,.bub.mark .hap{display:none}' +
+    '.bub.mark .arm.l{transform:rotate(62deg) translate(2px,-4px)}.bub.mark .arm.r{transform:rotate(-62deg) translate(-2px,-4px)}.bub.mark svg{animation:gsread 1.8s ease-in-out infinite}' +
+    '@keyframes gspaper{from{transform:translateY(24px) scale(.6);opacity:0}to{transform:none;opacity:1}}@keyframes gsread{50%{transform:rotate(-2.500deg)}}' +
     '.bub.jelly svg{animation:gsjelly .75s cubic-bezier(.3,1.4,.5,1)}' +
     '@keyframes gsjelly{0%{transform:scale(1)}18%{transform:scale(1.16,.82)}38%{transform:scale(.88,1.14)}58%{transform:scale(1.07,.95)}78%{transform:scale(.97,1.03)}100%{transform:scale(1)}}' +
     '@keyframes gswave{50%{transform:rotate(-65deg)}}@keyframes gssweat{0%{opacity:0;transform:translateY(-4px)}30%{opacity:1}100%{opacity:.9;transform:translateY(5px)}}@keyframes gstwinkle{to{transform:scale(1.2);opacity:.85}}' +
-    '@media (prefers-reduced-motion:reduce){.bub,.bub.yay,.bub.sad{animation:none}.bub.jelly svg,.bub.wave .arm.r,.bub.wow .star{animation:none}}@media print{.bub{display:none!important}}';
+    '@media (prefers-reduced-motion:reduce){.bub,.bub.yay,.bub.sad{animation:none}.bub.mark svg,.bub.mark .paper,.bub.jelly svg,.bub.wave .arm.r,.bub.wow .star{animation:none}}@media print{.bub{display:none!important}}';
   function svg() {
     var id = 'gsbg' + (n++);
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="' + id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/>' +
@@ -60,6 +63,7 @@
       '<g class="hap" fill="none" stroke="#1E1B3A" stroke-width="3.5" stroke-linecap="round"><path d="M30 53q8-10 16 0"/><path d="M54 53q8-10 16 0"/></g>' +
       '<g class="brow w" fill="none" stroke="#1E1B3A" stroke-width="3" stroke-linecap="round"><path d="M28 37l14-4"/><path d="M72 37l-14-4"/></g><g class="brow t" fill="none" stroke="#1E1B3A" stroke-width="3" stroke-linecap="round"><path d="M28 36q10-6 18-1"/><path d="M54 35q8-3 18 2" transform="translate(0 -3)"/></g>' +
       '<g class="star" fill="#FFD84D" stroke="#E0A800" stroke-width="1.4" stroke-linejoin="round" style="transform-box:fill-box;transform-origin:center"><path d="M38 39l3.200 6.400 7 1-5.100 5 1.200 7-6.300-3.400-6.300 3.400 1.200-7-5.100-5 7-1z"/><path d="M62 39l3.200 6.400 7 1-5.100 5 1.200 7-6.300-3.400-6.300 3.400 1.200-7-5.100-5 7-1z"/></g>' +
+      '<g class="paper" transform="rotate(-4 50 80)"><rect x="29" y="62" width="42" height="34" rx="4" fill="#fff" stroke="#B9B2E8" stroke-width="1.800"/><path d="M35 70h30M35 76h30M35 82h20" stroke="#C9C4EC" stroke-width="2.200" stroke-linecap="round"/><path d="M35 88h14" stroke="#C9C4EC" stroke-width="2.200" stroke-linecap="round"/></g>' +
       '<path class="sweat" d="M79 32q-5 8 0 11q5-3 0-11z" fill="#8FD8FF" stroke="#4FB0E8" stroke-width="1.200"/>' +
       '<g class="blush"><circle cx="28" cy="66" r="5" fill="#FF9EC4" opacity=".7"/><circle cx="72" cy="66" r="5" fill="#FF9EC4" opacity=".7"/></g>' +
       '<path class="m-n" d="M43 68q7 6 14 0" fill="none" stroke="#1E1B3A" stroke-width="3" stroke-linecap="round"/>' +
@@ -151,6 +155,7 @@
     // eyes follow the pointer
     var px = -1, py = -1, raf = 0;
     function look() { raf = 0; all().forEach(function (b) { var r = b.getBoundingClientRect(); if (!r.width) return;
+      if (b.classList.contains('mark')) { [].forEach.call(b.querySelectorAll('.pup'), function (p) { p.setAttribute('transform', 'translate(0 3.5)'); }); return; }
       var dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * .45), d = Math.hypot(dx, dy) || 1, m = Math.min(4.5, d / 40);
       [].forEach.call(b.querySelectorAll('.pup'), function (p) { p.setAttribute('transform', 'translate(' + (dx / d * m).toFixed(1) + ' ' + (dy / d * m).toFixed(1) + ')'); }); }); }
     addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(look); }, { passive: true });
@@ -217,6 +222,6 @@
     setTimeout(function () { var b = main(); if (b && !reduce && !b.classList.contains('sleep')) { b.classList.add('wave'); setTimeout(function () { b.classList.remove('wave'); }, 2400); } }, 1400);
     document.addEventListener('gs-ans', function (e) { var b = main(); say(pick(e.detail ? GOOD : BAD), e.detail ? 'yay' : 'sad', b); if (e.detail && b) puff(b, 7, 30); });
   }
-  window.gsMascot = { outfit: outfit, say: say, mood: function (m, t) { document.dispatchEvent(new CustomEvent('gs-mood', { detail: { mood: m, say: t } })); }, mount: mountAll, shy: function (on) { all().forEach(function (b) { b.classList.toggle('shy', !!on); }); } };
+  window.gsMascot = { outfit: outfit, say: say, hold: function (on, t) { all().forEach(function (b) { b.classList.remove('mark'); }); var b = main(); if (on && b) { b.classList.add('mark'); if (t) say(t, null, b); }  }, mood: function (m, t) { document.dispatchEvent(new CustomEvent('gs-mood', { detail: { mood: m, say: t } })); }, mount: mountAll, shy: function (on) { all().forEach(function (b) { b.classList.toggle('shy', !!on); }); } };
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
 })();
