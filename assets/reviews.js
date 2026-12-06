@@ -8,6 +8,10 @@ const css = `.rvw{display:grid;gap:18px}.rvw-sum{display:flex;align-items:center
 .rvw-card{background:var(--panel,#fff);border:1px solid var(--line,rgba(0,0,0,.08));border-radius:20px;padding:16px 18px;box-shadow:var(--shadow,0 6px 20px rgba(60,40,160,.08));display:flex;flex-direction:column;gap:8px;min-width:0}
 .rvw-card .rvw-stars{font-size:18px;letter-spacing:2px}.rvw-card p{margin:0;line-height:1.5;overflow-wrap:anywhere}
 .rvw-by{margin-top:auto;font-size:13px;color:var(--muted,#6b6890);font-weight:700}
+.rvw-marq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);padding:6px 0}
+.rvw-track{display:flex;gap:14px;width:max-content;animation:rvwmove var(--d,40s) linear infinite}.rvw-marq:hover .rvw-track,.rvw-marq:focus-within .rvw-track{animation-play-state:paused}
+.rvw-marq .rvw-card{width:290px;flex:none}@keyframes rvwmove{to{transform:translateX(calc(-50% - 7px))}}
+@media (prefers-reduced-motion:reduce){.rvw-marq{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.rvw-track{animation:none}.rvw-track>[aria-hidden=true]{display:none}}
 .rvw-empty{color:var(--muted,#6b6890);font-weight:700}`;
 const E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = r => Math.max(0, Math.min(100, r / 5 * 100)).toFixed(0) + "%";
@@ -18,6 +22,9 @@ function paint(el, list) {
   ensureCss(); const { n, avg } = stats(list), sec = el.dataset.section ? document.getElementById(el.dataset.section) : null;
   if (!n) { if (sec) sec.hidden = true; el.innerHTML = el.dataset.empty ? `<p class="rvw-empty">No reviews yet. Be the first to rate GCSE Study!</p>` : ""; return; }
   if (sec) sec.hidden = false;
+  const card = r => `<article class="rvw-card"><span class="rvw-stars" style="--p:${pct(r.rating)}" role="img" aria-label="${r.rating} out of 5 stars">★★★★★</span>${r.text ? `<p>${E(r.text)}</p>` : ""}<div class="rvw-by">${E(r.name)}${r.when ? " · " + E(r.when) : ""}</div></article>`;
+  const head = `<div class="rvw-sum"><span class="rvw-avg">${avg.toFixed(1)}</span><div><span class="rvw-stars" style="--p:${pct(avg)}" role="img" aria-label="${avg.toFixed(1)} out of 5 stars">★★★★★</span><div class="rvw-n">${n} review${n === 1 ? "" : "s"} from students</div></div></div>`;
+  if (n > 3) { const all = list.slice(0, 30), one = all.map(card).join(""); el.innerHTML = `<div class="rvw">${head}<div class="rvw-marq" tabindex="0" aria-label="Student reviews"><div class="rvw-track" style="--d:${Math.max(24, all.length * 6)}s"><div style="display:contents">${one}</div><div style="display:contents" aria-hidden="true">${one}</div></div></div></div>`; return; }
   const show = list.slice(0, +el.dataset.max || 6);
   el.innerHTML = `<div class="rvw"><div class="rvw-sum"><span class="rvw-avg">${avg.toFixed(1)}</span><div><span class="rvw-stars" style="--p:${pct(avg)}" role="img" aria-label="${avg.toFixed(1)} out of 5 stars">★★★★★</span><div class="rvw-n">${n} review${n === 1 ? "" : "s"} from students</div></div></div>
     <div class="rvw-grid">${show.map(r => `<article class="rvw-card"><span class="rvw-stars" style="--p:${pct(r.rating)}" role="img" aria-label="${r.rating} out of 5 stars">★★★★★</span>${r.text ? `<p>${E(r.text)}</p>` : ""}<div class="rvw-by">${E(r.name)}${r.when ? " · " + E(r.when) : ""}</div></article>`).join("")}</div></div>`;
