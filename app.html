@@ -751,7 +751,7 @@ function dashHtml(part) {
   const weekCard = `<div class="hcard dtop"><div class="dl1"><div><h2>This week</h2><div class="sub">${days} of 7 days · ${streakNow() ? streakNow() + " day streak" : "start a streak today"}</div></div><span class="xp">⚡ ${xp.toLocaleString()} XP</span></div><div class="dweek">${week}</div></div>`;
   const coursesCard = `<div class="hcard dcourses"><div class="dl1"><h2>${my.length} course${my.length > 1 ? "s" : ""}</h2><button class="btn" type="button" id="manageCourses">Manage courses</button></div>
     <div class="dhead"><span>Subject</span><span>Questions answered</span><span>Flashcards</span></div>${rows}</div>`;
-  return part === "top" ? `<section class="dash">${weekCard}</section>` : `<div class="sline"><span>01</span><i></i><span>${my.length} chosen · change them in 🎯 My subjects</span></div><section class="dash">${coursesCard}</section>`;
+  return part === "top" ? `<section class="dash">${weekCard}</section>` : `<div class="sline"><span>01</span><i></i><span>${my.length} chosen · change them in 🎯 My subjects</span></div><h2 class="sec-title big">Your <span class="serif">courses</span></h2><section class="dash">${coursesCard}</section>`;
 }
 function homeCards() {
   const my = MY();
