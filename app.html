@@ -751,7 +751,7 @@ function dashHtml(part) {
   const weekCard = `<div class="hcard dtop"><div class="dl1"><div><h2>This week</h2><div class="sub">${days} of 7 days · ${streakNow() ? streakNow() + " day streak" : "start a streak today"}</div></div><span class="xp">⚡ ${xp.toLocaleString()} XP</span></div><div class="dweek">${week}</div></div>`;
   const coursesCard = `<div class="hcard dcourses"><div class="dl1"><h2>${my.length} course${my.length > 1 ? "s" : ""}</h2><button class="btn" type="button" id="manageCourses">Manage courses</button></div>
     <div class="dhead"><span>Subject</span><span>Questions answered</span><span>Flashcards</span></div>${rows}</div>`;
-  return part === "top" ? `<section class="dash">${weekCard}</section>` : `<section class="dash">${coursesCard}</section>`;
+  return part === "top" ? `<section class="dash">${weekCard}</section>` : `<div class="sline"><span>01</span><i></i><span>${my.length} chosen · change them in 🎯 My subjects</span></div><section class="dash">${coursesCard}</section>`;
 }
 function homeCards() {
   const my = MY();
@@ -759,7 +759,7 @@ function homeCards() {
     ${badgesHtml()}${reviewsHtml()}`;
 }
 function reviewsHtml() {
-  return `<div class="sline"><span>02</span><i></i><span>Student reviews</span></div><h2 class="sec-title big">What students <span class="serif">say</span></h2>
+  return `<div class="sline"><span>03</span><i></i><span>Student reviews</span></div><h2 class="sec-title big">What students <span class="serif">say</span></h2>
     <div data-reviews data-empty="1" data-max="6"></div><div class="rate-row"><button class="btn primary" id="rateBtn" type="button">⭐ Rate GCSE Study</button></div>`;
 }
 
@@ -1594,7 +1594,7 @@ document.addEventListener("click", e => {
 function badgesHtml() {
   const e = earned(), n = BADGES.filter(b => e[b[0]]).length, groups = [...new Set(BADGES.map(b => b[4]))];
   const one = b => `<div class="bdg ${e[b[0]] ? "got" : "locked"}"><span class="ic" aria-hidden="true">${b[1]}</span><b>${b[2]}</b><span class="how">${e[b[0]] ? "Earned " + e[b[0]] : b[3]}</span></div>`;
-  return `<div class="sline"><span>01</span><i></i><span>${n} of ${BADGES.length} earned</span></div><h2 class="sec-title big">Your <span class="serif">achievements</span></h2>
+  return `<div class="sline"><span>02</span><i></i><span>${n} of ${BADGES.length} earned</span></div><h2 class="sec-title big">Your <span class="serif">achievements</span></h2>
     ${groups.map(g => { const l = BADGES.filter(b => b[4] === g); return `<h3 class="bgrp">${g} <small>${l.filter(b => e[b[0]]).length}/${l.length}</small></h3><div class="badges">${l.map(one).join("")}</div>`; }).join("")}`;
 }
 
