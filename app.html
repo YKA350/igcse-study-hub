@@ -384,9 +384,53 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0; 
   @keyframes gsShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
   @keyframes gsToastIn { from { opacity: 0; translate: 0 14px; } }
 }
+/* ---------- study extras: cards, weak spots, countdown, badges ---------- */
+.bq { position: sticky; top: 0; height: 0; z-index: 6; }
+.bq .bub { position: absolute; right: 0; top: -8px; width: 54px; height: 54px; }
+.quiz-wrap .bq + .quiz { padding-top: 38px; }
+.homerow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; margin-bottom: 24px; align-items: stretch; }
+.homerow:empty { display: none; }
+.hcard .go { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.hcard .big { font: 900 clamp(40px, 7vw, 56px)/1 var(--font); color: var(--c, var(--accent)); margin: 10px 0 2px; }
+.hcard .big small { font: 800 18px var(--font); color: var(--muted); margin-left: 6px; }
+.hcard .plan { color: var(--muted); font-size: 14px; font-weight: 700; margin: 6px 0 0; }
+.hcard .dtrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.hcard input[type=date] { font: 700 15px var(--font); color: var(--ink); background: var(--soft); border: 2px solid var(--line); border-radius: 14px; padding: 9px 12px; min-width: 0; color-scheme: light dark; }
+.hcard input[type=date]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.weakc { --c: var(--bad); }
+.cdc { --c: var(--accent); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-top: 4px; }
+.bdg { background: var(--panel); border-radius: var(--r-md); box-shadow: var(--shadow); padding: 14px 12px; text-align: center; min-width: 0; }
+.bdg .ic { font-size: 34px; line-height: 1.1; display: block; }
+.bdg b { display: block; font: 900 14px var(--font); margin-top: 6px; }
+.bdg span.how { display: block; font-size: 12.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.bdg.locked { background: var(--soft); box-shadow: none; }
+.bdg.locked .ic { filter: grayscale(1); opacity: .45; }
+.bdg.locked b { color: var(--muted); }
+.bdg.got { outline: 2px solid color-mix(in srgb, var(--ok) 55%, transparent); }
+/* flashcards */
+.fc-scene { perspective: 1100px; }
+.fc { display: block; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.fc:focus-visible .fc-face { outline: 3px solid var(--accent); outline-offset: 3px; }
+.fc-in { display: grid; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3, 1.2, .5, 1); }
+.fc.flipped .fc-in { transform: rotateY(180deg); }
+.fc-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--panel); border-radius: var(--r-md); box-shadow: var(--shadow);
+  min-height: 250px; padding: clamp(18px, 4vw, 30px); display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: center; border-top: 6px solid var(--c, var(--accent)); }
+.fc-back { transform: rotateY(180deg); border-top-color: var(--ok); }
+.fc-face small { font: 800 12px var(--font); letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.fc-face .t { font: 900 clamp(19px, 3vw, 25px)/1.3 var(--font); overflow-wrap: anywhere; }
+.fc-face .e { font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
+.fc-face em { font-style: normal; font-size: 13px; color: var(--muted); font-weight: 700; }
+.fc-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.fc-btns .btn { padding: 12px 22px; font-size: 16px; box-shadow: var(--shadow); background: var(--panel); }
+.fc-btns .btn[disabled] { opacity: .4; cursor: default; }
+.fc-btns .btn.ok { background: var(--ok); color: var(--on-c); }
+.fc-btns .btn.again { color: var(--bad); }
+.fc-note { text-align: center; font-size: 13px; color: var(--muted); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .fc-in { transition: none; } }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 300; overflow: hidden; }
 .confetti i { position: absolute; width: 9px; height: 13px; border-radius: 2px; }</style>
-<script type="module" src="assets/auth-guard.js"></script><script src="assets/site-config.js"></script><script src="assets/mascot.js" defer></script><script src="assets/protect.js"></script></head>
+<script type="module" src="assets/auth-guard.js"></script><script src="assets/site-config.js"></script><script src="assets/mascot.js" defer></script><script src="assets/protect.js"></script><script src="assets/timer.js" defer></script><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="theme-color" content="#6D5DD3"><script src="/assets/pwa.js" defer></script></head>
 <body>
 <nav class="switcher" aria-label="Subjects"><div class="in" id="tabs"></div></nav>
 <div class="wrap">
@@ -477,7 +521,7 @@ function header() {
     const my = MY(), nch = my.reduce((a, s) => a + DATA[s].ch.length, 0), nq = my.reduce((a, s) => a + Object.values(QUIZ[s]).reduce((b, v) => b + v.length, 0), 0);
     h.innerHTML = `${blobs}${MASCOT}<h1 class="mega">${words(greeting())}<span class="serif">${words(tagline(), .25)}</span></h1>
       <p>Notes, slides, checklists and quizzes for every subject.</p>
-      <div class="hstats"><span><b data-to="${my.length}">${my.length}</b> subject${my.length > 1 ? "s" : ""}</span><span><b data-to="${nch}">${nch}</b> chapters</span>${nq ? `<span><b data-to="${nq}">${nq}</b> quiz questions</span>` : ""}</div>
+      <div class="hstats"><span><b data-to="${my.length}">${my.length}</b> subject${my.length > 1 ? "s" : ""}</span><span>🔥 ${streakNow() ? `<b>${streakNow()}</b> day streak` : "Start a streak"}</span><span><b data-to="${nch}">${nch}</b> chapters</span>${nq ? `<span><b data-to="${nq}">${nq}</b> quiz questions</span>` : ""}</div>
       <div class="row"><label class="search" for="q"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Search all subjects" autocomplete="off"></label></div>`;
   } else {
     const d = DATA[subj];
@@ -540,7 +584,7 @@ function tile(s, c) {
       <div class="mrow">${ring(mastery(s, c.n), 50, "Chapter mastery: spec ticks + best quiz score")}<div class="mtext"><b>Mastery</b>${bestBadge(s, c.n)}</div></div>
       <div class="actions">
         <a class="btn primary" href="#${s}-ch-${c.n}">📘 Notes</a>${DATA[s].noslides ? "" : `<a class="btn" href="#${s}-slides-${c.n}">🖥 Slides</a>`}
-        ${EXAM[s] && EXAM[s][c.n] ? `<a class="btn quiz" href="#${s}-exam-${c.n}">📝 Exam Qs</a>` : ""}<a class="btn quiz" href="#${s}-quiz-${c.n}">⚡ Quiz</a><a class="btn" href="#${s}-spec-${c.n}">✓ Spec</a>
+        ${EXAM[s] && EXAM[s][c.n] ? `<a class="btn quiz" href="#${s}-exam-${c.n}">📝 Exam Qs</a>` : ""}<a class="btn quiz" href="#${s}-quiz-${c.n}">⚡ Quiz</a>${(QUIZ[s][c.n] || []).length ? `<a class="btn quiz" href="#${s}-cards-${c.n}">🃏 Cards</a>` : ""}<a class="btn" href="#${s}-spec-${c.n}">✓ Spec</a>
       </div>
     </div>
   </article>`;
@@ -563,7 +607,7 @@ function unitSections(s, q, withSubjectHead) {
 
 function homeCards() {
   const my = MY();
-  return `<div class="homegrid">${contCard()}${qotdCard(false)}</div>
+  return `<div class="homegrid">${contCard()}${qotdCard(false)}</div><div class="homerow">${weakCard()}${countdownCard()}</div>
     <div class="sline"><span>01</span><i></i><span>${my.length} chosen · change them in 🎯 My subjects</span></div><h2 class="sec-title big">Your <span class="serif">subjects</span></h2><div class="subjects">${my.map(s => {
     const d = DATA[s], done = allDone(s), tot = d.spec.length, pct = Math.round(done / tot * 100);
     const pages = d.ch.reduce((a, c) => a + c.np, 0);
@@ -579,7 +623,7 @@ function homeCards() {
         ${lc ? `<div class="continue">Last opened: <a href="#${s}-ch-${lc.n}">Ch ${lc.n} ${esc(lc.title)}</a></div>` : ""}
         <div class="actions"><a class="btn primary" href="#${s}">Open ${d.name}</a>${EXAM[s] ? `<a class="btn quiz" href="#${s}-exam">📝 Exam questions</a>` : ""}<a class="btn quiz" href="#${s}-quiz">⚡ Quick quiz</a></div>
       </div></article>`;
-  }).join("")}</div>`;
+  }).join("")}</div>${badgesHtml()}`;
 }
 
 function pageHTML() {
@@ -722,7 +766,7 @@ function specHit(s, c) {
 
 /* ---------- home: continue where you left off + question of the day ---------- */
 const acctKey = p => p + ((window.authUser && window.authUser.email) || "guest");
-const KINDS = {ch: ["📘", "Notes"], slides: ["🖥", "Slides"], spec: ["✓", "Spec checklist"], quiz: ["⚡", "Quiz"], exam: ["📝", "Exam questions"]};
+const KINDS = {ch: ["📘", "Notes"], slides: ["🖥", "Slides"], spec: ["✓", "Spec checklist"], quiz: ["⚡", "Quiz"], exam: ["📝", "Exam questions"], cards: ["🃏", "Flashcards"]};
 function remember(s, kind, n) { save(acctKey("gsLastTool:"), {s, kind, n: n || 0, t: Date.now()}); }
 function ago(ts) {
   const m = Math.round((Date.now() - ts) / 60000);
@@ -781,7 +825,8 @@ document.addEventListener("click", e => {
     card.outerHTML = qotdCard(true);
     const nb = $("#qotd .opt.picked");
     if (nb) { const r = nb.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, 46, .65); }
-    document.dispatchEvent(new CustomEvent("gs-ans", {detail: !!$("#qotd .opt.picked.right")}));
+    const qok = !!$("#qotd .opt.picked.right"); noteAnswer(st.ref[0], st.ref[1], st.ref[2], qok);
+    document.dispatchEvent(new CustomEvent("gs-ans", {detail: qok}));
     const f = $("#qotdNext"); if (f) f.focus({preventScroll: true});
   } else {
     card.outerHTML = qotdCard(true, true);
@@ -816,7 +861,7 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#reader").classList.contains("full")) setFull(false); });
 
 function bar(s, c, kind, title, meta, dlLabel) {
-  const links = [["pack", "📘 Notes", `#${s}-ch-${c.n}`], ...(DATA[s].noslides ? [] : [["slides", "🖥 Slides", `#${s}-slides-${c.n}`]]), ...(EXAM[s] && EXAM[s][c.n] ? [["exam", "📝 Exam Qs", `#${s}-exam-${c.n}`]] : []), ["quiz", "⚡ Quiz", `#${s}-quiz-${c.n}`], ["spec", DATA[s].bychapter ? "✓ Sections" : "✓ Spec", `#${s}-spec-${c.n}`]]
+  const links = [["pack", "📘 Notes", `#${s}-ch-${c.n}`], ...(DATA[s].noslides ? [] : [["slides", "🖥 Slides", `#${s}-slides-${c.n}`]]), ...(EXAM[s] && EXAM[s][c.n] ? [["exam", "📝 Exam Qs", `#${s}-exam-${c.n}`]] : []), ["quiz", "⚡ Quiz", `#${s}-quiz-${c.n}`], ...((QUIZ[s][c.n] || []).length ? [["cards", "🃏 Cards", `#${s}-cards-${c.n}`]] : []), ["spec", DATA[s].bychapter ? "✓ Sections" : "✓ Spec", `#${s}-spec-${c.n}`]]
     .filter(l => l[0] !== kind).map(l => `<a class="btn" href="${l[2]}">${l[1]}</a>`).join("");
   return `<div class="reader-bar"><span class="ch num">${c.n}</span><div class="ttl"><h2>${esc(title)}</h2><div class="meta">${meta}</div></div>
     <div class="tools"><button class="btn" id="fullBtn" type="button">⤢ Full screen</button>
@@ -863,7 +908,7 @@ function wireTicks(s, ids) {
   document.querySelectorAll(".sp input").forEach(cb => cb.onchange = () => {
     if (cb.checked) TICKS[s][cb.dataset.id] = 1; else delete TICKS[s][cb.dataset.id];
     document.querySelectorAll(`.sp input[data-id="${cb.dataset.id}"]`).forEach(o => { o.checked = cb.checked; o.closest(".sp").classList.toggle("done", cb.checked); });
-    save(DATA[s].tickKey, TICKS[s]); upd(); renderList(); });
+    save(DATA[s].tickKey, TICKS[s]); upd(); renderList(); if (cb.checked) checkBadges(); });
   upd();
 }
 const specNote = d => d.bychapter && !d.realspec ? `<p class="status">Checklist built from the section headings of the ${d.book || d.name + ' textbook'}. Ticks are saved on this device.</p>` : `<p class="status">From the Pearson Edexcel International GCSE ${d.name} (${d.code}) specification.${d.onlyLabel ? ` “${d.onlyLabel}” points are not in Double Award.` : ''} Ticks are saved on this device.</p>`;
@@ -1041,12 +1086,12 @@ function startQuiz(s, n) {
   items.forEach(it => SEEN[sk(it)] = 1); save("sciSeen", SEEN);
   const left = pool.filter(it => !SEEN[sk(it)]).length;
   QZ = {s, n, i: 0, score: 0, streak: 0, bestStreak: 0, log: [], left, poolSize: pool.length,
-    items: items.map(({q, ch}) => ({ch, text: q[0], answer: q[1], expl: q[5], opts: shuffle([q[1], q[2], q[3], q[4]])}))};
+    items: items.map(({q, ch, k}) => ({s, ch, k, text: q[0], answer: q[1], expl: q[5], opts: shuffle([q[1], q[2], q[3], q[4]])}))};
   const c = n ? chap(s, n) : null;
   const head = c ? bar(s, c, "quiz", c.title + " — quiz", `${d.name} · Unit ${c.u} · ${QZ.items.length} questions · ${QZ.poolSize ? QZ.poolSize + ' in the bank, new ones each round' : 'fresh numbers every round'}`, "")
     : `<div class="reader-bar"><span class="ch">⚡</span><div class="ttl"><h2>${d.name} mixed quiz</h2><div class="meta">15 random questions from all ${d.ch.length} chapters, plus fresh calculations</div></div>
         <div class="tools"><button class="btn" id="fullBtn" type="button">⤢ Full screen</button><a class="btn" href="#${s}-spec">✓ Spec checklist</a><a class="btn" href="#${s}">✕ Close</a></div></div>`;
-  showReader(c ? uColor(s, c.u) : sColor(s), head + `<div class="quiz-wrap"><div class="quiz" id="quiz"></div></div>`);
+  showReader(c ? uColor(s, c.u) : sColor(s), head + QWRAP);
   wireBar("", "");
   drawQ();
 }
@@ -1055,9 +1100,9 @@ function dotsHtml() {
 }
 const qtopHtml = bump => `<div class="qtop"><span>Question ${QZ.i + 1} of ${QZ.items.length}</span>${dotsHtml()}${QZ.streak >= 2 ? `<span class="streak${bump ? " bump" : ""}">🔥 ${QZ.streak} in a row!</span>` : ""}<span class="num">Score ${QZ.score}</span></div>`;
 function drawQ() {
-  const it = QZ.items[QZ.i], d = DATA[QZ.s], c = chap(QZ.s, it.ch);
+  const it = QZ.items[QZ.i], d = DATA[it.s || QZ.s], c = chap(it.s || QZ.s, it.ch);
   $("#quiz").innerHTML = `${qtopHtml(false)}
-    <div class="qcard enter"><div class="from">${QZ.n ? "Chapter " + it.ch : "Ch " + it.ch + (c ? " · " + esc(c.title) : "")}</div><h3>${esc(it.text)}</h3></div>
+    <div class="qcard enter"><div class="from">${QZ.weak ? d.icon + " " + d.name + " · Ch " + it.ch : QZ.n ? "Chapter " + it.ch : "Ch " + it.ch + (c ? " · " + esc(c.title) : "")}</div><h3>${esc(it.text)}</h3></div>
     <div class="opts enter">${it.opts.map((o, k) => `<button class="opt" type="button" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("")}</div>
     <div id="fb"></div>`;
   $("#quiz").querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.k));
@@ -1067,6 +1112,8 @@ function answer(k) {
   const it = QZ.items[QZ.i], pick = it.opts[k], ok = pick === it.answer;
   if (ok) { QZ.score++; QZ.streak++; QZ.bestStreak = Math.max(QZ.bestStreak, QZ.streak); } else QZ.streak = 0;
   QZ.log.push({ok, text: it.text, answer: it.answer, pick});
+  noteAnswer(it.s || QZ.s, it.ch, it.k, ok);
+  if (QZ.streak >= 10) award("row10");
   const os = $("#quiz .opts"); if (os) os.classList.remove("enter");
   $("#quiz").querySelectorAll(".opt").forEach((b, j) => {
     b.disabled = true;
@@ -1080,23 +1127,27 @@ function answer(k) {
   const nb = $("#nextBtn"); nb.onclick = () => { if (last) finish(); else { QZ.i++; drawQ(); } };
   nb.focus({preventScroll: true});
   nb.scrollIntoView({behavior: "smooth", block: "nearest"});
+  document.dispatchEvent(new CustomEvent("gs-ans", {detail: ok}));
+  if (ok && QZ.streak >= 3) bsay(`${QZ.streak} in a row! 🔥`, "yay");
 }
 function finish() {
   const tot = QZ.items.length, pct = Math.round(QZ.score / tot * 100);
   if (QZ.n) { const key = `${QZ.s}-${QZ.n}`; const old = bestOf(QZ.s, QZ.n); if (!old || QZ.score / tot > old.s / old.t) { BEST[key] = {s: QZ.score, t: tot}; save("sciQuizBest", BEST); } }
   const msg = pct === 100 ? "Perfect score! 🎉" : pct >= 80 ? "Great work! 🌟" : pct >= 50 ? "Good effort — nearly there 💪" : "Keep revising — you've got this 📚";
-  const again = QZ.n ? `#${QZ.s}-quiz-${QZ.n}` : `#${QZ.s}-quiz`;
+  const again = QZ.weak ? "#weak" : QZ.n ? `#${QZ.s}-quiz-${QZ.n}` : `#${QZ.s}-quiz`;
   $("#quiz").innerHTML = `<div class="result"><div class="ring" style="--p:${pct}" data-p="${pct}" data-a="${QZ.score}" data-t="${tot}"><div class="num">${QZ.score}/${tot}</div></div><h3>${msg}</h3>
       ${QZ.bestStreak >= 2 ? `<span class="streak">🔥 Best streak this round: ${QZ.bestStreak} in a row</span>` : ""}
       ${QZ.n ? `<div class="meta-line" style="justify-content:center">${bestBadge(QZ.s, QZ.n)}</div>` : ""}
-      <p class="status" style="padding:0">${QZ.poolSize === 0 ? "Every round has fresh numbers." : QZ.left >= (QZ.n ? 5 : 10) ? "Next round uses questions you haven't seen yet." : "You've seen every question in this bank — the next round starts a fresh mix."}</p></div>
-    <div class="qnav" style="justify-content:center"><button class="btn primary" id="againBtn" type="button">↻ New questions</button>
-      ${QZ.n ? `<a class="btn" href="#${QZ.s}-ch-${QZ.n}">📘 Revise the notes</a>` : ""}<a class="btn" href="#${QZ.s}">Back to ${DATA[QZ.s].name}</a></div>
+      <p class="status" style="padding:0">${QZ.weak ? "Get a question right twice and it leaves your weak spots." : QZ.poolSize === 0 ? "Every round has fresh numbers." : QZ.left >= (QZ.n ? 5 : 10) ? "Next round uses questions you haven't seen yet." : "You've seen every question in this bank — the next round starts a fresh mix."}</p></div>
+    <div class="qnav" style="justify-content:center"><button class="btn primary" id="againBtn" type="button">${QZ.weak ? "↻ Again" : "↻ New questions"}</button><button class="btn" id="shareBtn" type="button">📤 Share my score</button>
+      ${QZ.n ? `<a class="btn" href="#${QZ.s}-ch-${QZ.n}">📘 Revise the notes</a>` : ""}${QZ.weak ? `<a class="btn" href="#">Back home</a>` : `<a class="btn" href="#${QZ.s}">Back to ${DATA[QZ.s].name}</a>`}</div>
     <div class="review">${QZ.log.map((l, k) => `<div style="--rc:${l.ok ? "var(--ok)" : "var(--bad)"}"><b>${k + 1}. ${esc(l.text)}</b>${l.ok ? "✓ " + esc(l.answer) : "✗ You chose “" + esc(l.pick) + "” · answer: " + esc(l.answer)}</div>`).join("")}</div>`;
   $("#againBtn").onclick = () => { if (location.hash === again) startQuiz(QZ.s, QZ.n); else location.hash = again; };
   animResult();
   if (pct === 100) setTimeout(() => { const r = $("#quiz .ring"); if (!r) return; const b = r.getBoundingClientRect(); confetti(b.left + b.width / 2, Math.max(60, b.top + b.height / 2), 120, 1); }, 650);
   renderList();
+  bsay(pct === 100 ? "Perfect score! You star ⭐" : pct >= 80 ? "Brilliant work! 🌟" : pct >= 50 ? "Good going! Try again for more 💪" : "Every try helps. You'll get there! 🫧", pct >= 50 ? "yay" : "sad");
+  act("quiz"); award("first"); if (pct === 100 && tot >= 5) award("perfect");
 }
 
 
@@ -1110,7 +1161,7 @@ function startExam(s, n) {
   const c = n ? chap(s, n) : null;
   const head = c ? bar(s, c, "exam", c.title + " — exam questions", `${d.name} · ${items.length} written questions · answer, then check it`, "")
     : `<div class="reader-bar"><span class="ch">📝</span><div class="ttl"><h2>${d.name} exam questions</h2><div class="meta">8 written questions from all chapters</div></div><div class="tools"><button class="btn" id="fullBtn" type="button">⤢ Full screen</button><a class="btn" href="#${s}">✕ Close</a></div></div>`;
-  showReader(c ? uColor(s, c.u) : sColor(s), head + `<div class="quiz-wrap"><div class="quiz" id="quiz"></div></div>`);
+  showReader(c ? uColor(s, c.u) : sColor(s), head + QWRAP);
   wireBar("", "");
   drawEx();
 }
@@ -1128,6 +1179,7 @@ function drawEx() {
   const reveal = (pts, note) => {
     $("#exBtns") && $("#exBtns").remove(); $("#exAns").readOnly = true;
     const marked = Array.isArray(pts);
+    if (marked) { act("exam"); document.dispatchEvent(new CustomEvent("gs-ans", {detail: Math.min(it.m, pts.length) >= it.m / 2})); }
     $("#fb").innerHTML = `${note || ""}<div class="ex-ms"><h4>Mark scheme${marked ? "" : " (not marked)"}</h4>${it.ms.map((p, k) => `<label style="--k:${k}"><input type="checkbox" disabled ${marked && pts.includes(k) ? "checked" : ""}><span>${esc(p)}</span></label>`).join("")}${marked ? `<div class="ex-sc">Marks: <span class="num" data-to="${Math.min(it.m, pts.length)}">${Math.min(it.m, pts.length)}</span>/${it.m}</div>` : ""}</div>
       <div class="qnav" style="margin-top:14px"><button class="btn primary" id="exNext" type="button">${EX.i === EX.items.length - 1 ? "See my total" : "Next question →"}</button></div>`;
     $("#exNext").onclick = () => { if (marked) { EX.got += Math.min(it.m, pts.length); EX.tot += it.m; } EX.i++; if (EX.i >= EX.items.length) finishEx(); else drawEx(); };
@@ -1181,7 +1233,216 @@ function finishEx() {
     <div class="qnav" style="justify-content:center"><button class="btn primary" id="againBtn" type="button">↻ Try again</button>${EX.n ? `<a class="btn" href="#${EX.s}-ch-${EX.n}">📘 Revise the notes</a>` : ""}<a class="btn" href="#${EX.s}">Back to ${DATA[EX.s].name}</a></div>`;
   $("#againBtn").onclick = () => { if (location.hash === again) startExam(EX.s, EX.n); else location.hash = again; };
   animResult();
+  bsay(pct >= 80 ? "Excellent exam technique! 🌟" : pct >= 50 ? "Solid marks! Check what you missed 💪" : "Revise and retry, you can do it 🫧", pct >= 50 ? "yay" : "sad");
 }
+
+/* ---------- streak, weak spots, badges, countdown, cards, share ---------- */
+const dayN = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const bsay = (t, mood) => { try { const b = document.querySelector("#reader:not([hidden]) .bub") || document.querySelector("#hero .bub"); if (b && window.gsMascot) gsMascot.say(t, mood || null, b); } catch (e) {} };
+const BADGES = [["first", "🥇", "First quiz", "Finish any quiz"], ["row10", "🔥", "10 in a row", "Get 10 right in a row"], ["perfect", "💯", "Perfect score", "Get every question right"],
+  ["chapter", "📗", "Chapter done", "Tick all spec points in a chapter"], ["week", "📆", "Week streak", "Study 7 days in a row"], ["q100", "🧠", "100 questions", "Answer 100 questions"], ["cards50", "🃏", "Flashcard fan", "Flip 50 flashcards"]];
+const earned = () => load(acctKey("gsBadges:"), {});
+let awardQ = 0;
+function award(id) {
+  const e = earned(); if (e[id]) return; const b = BADGES.find(x => x[0] === id); if (!b) return;
+  e[id] = new Date().toISOString().slice(0, 10); save(acctKey("gsBadges:"), e);
+  setTimeout(() => { toast(`${b[1]} New badge: ${b[2]}!`); confetti(innerWidth / 2, innerHeight * .4, 80, .9); bsay(`Badge! ${b[2]} ${b[1]}`, "yay"); awardQ = Math.max(0, awardQ - 1); }, 400 + awardQ * 3400);
+  awardQ++;
+}
+function prog(f) { const k = acctKey("gsProg:"), p = load(k, {}); f(p); save(k, p); return p; }
+function checkBadges() {
+  const p = load(acctKey("gsProg:"), {}), st = load(acctKey("gsStreak:"), {});
+  if ((p.ans || 0) >= 100) award("q100");
+  if ((p.cards || 0) >= 50) award("cards50");
+  if ((st.n || 0) >= 7) award("week");
+  if (MY().some(s => DATA[s].ch.some(c => { const l = DATA[s].specmap[c.n].length; return l && specDone(s, c.n) === l; }))) award("chapter");
+}
+function act(kind) {
+  const k = acctKey("gsStreak:"), st = load(k, {last: 0, n: 0}), d = dayN();
+  if (st.last !== d) { st.n = st.last === d - 1 ? st.n + 1 : 1; st.last = d; save(k, st); }
+  if (kind === "ans") prog(p => { p.ans = (p.ans || 0) + 1; }); else if (kind === "card") prog(p => { p.cards = (p.cards || 0) + 1; });
+  checkBadges();
+}
+function streakNow() { const st = load(acctKey("gsStreak:"), null), d = dayN(); return st && (st.last === d || st.last === d - 1) ? st.n || 0 : 0; }
+function dailyHello() {
+  const k = acctKey("gsHello:"); if (load(k, 0) === dayN()) return; let tries = 0;
+  const go = () => { const b = document.querySelector("#hero .bub"); if (b && window.gsMascot) { const n = streakNow();
+      gsMascot.say(n >= 2 ? `Day ${n} in a row! Keep it going 🔥` : "Welcome back! Quick quiz today? 🫧", "yay", b); save(acctKey("gsHello:"), dayN()); } else if (++tries < 10) setTimeout(go, 400); };
+  setTimeout(go, 1000);
+}
+/* weak spots: {"s|ch|k": rightSinceLastWrong}; leaves the list after 2 right answers */
+const wkKey = (s, c, k) => s + "|" + c + "|" + k;
+function noteAnswer(s, c, k, ok) {
+  act("ans");
+  if (k == null || !DATA[s]) return;
+  const kk = acctKey("gsWeak:"), w = load(kk, {}), id = wkKey(s, c, k);
+  if (!ok) w[id] = 0; else if (id in w) { w[id]++; if (w[id] >= 2) delete w[id]; }
+  save(kk, w);
+}
+function weakList() {
+  const w = load(acctKey("gsWeak:"), {}), my = MY();
+  return Object.keys(w).map(id => { const a = id.split("|"); return [a[0], +a[1], +a[2]]; }).filter(r => my.includes(r[0]) && QUIZ[r[0]] && QUIZ[r[0]][r[1]] && QUIZ[r[0]][r[1]][r[2]]);
+}
+function weakCard() {
+  const n = weakList().length; if (!n) return "";
+  return `<article class="hcard weakc" id="weakCard"><span class="glow"></span><div class="lbl">🎯 Weak spots (${n})</div>
+    <h3>${n} question${n > 1 ? "s" : ""} to practise</h3><div class="sub">Get each one right twice and it goes away.</div>
+    <div class="go"><a class="btn primary" style="--c:var(--bad)" href="#weak">Practise them →</a></div></article>`;
+}
+function startWeak() {
+  const list = weakList(); CD = null;
+  if (list.length < 4) {
+    showReader("var(--accent)", `<div class="reader-bar"><span class="ch">🎯</span><div class="ttl"><h2>Weak spots</h2><div class="meta">Questions you missed</div></div><div class="tools"><a class="btn" href="#">✕ Close</a></div></div>
+      <div class="quiz-wrap"><div class="quiz"><div class="qcard"><h3>${list.length ? `Only ${list.length} weak spot${list.length > 1 ? "s" : ""} so far` : "No weak spots right now 🎉"}</h3>
+      <p>${list.length ? "Do a few more quizzes and I'll collect the tricky ones for you. A round needs at least 4." : "When you get a quiz question wrong, it shows up here to practise."}</p></div>
+      <div class="qnav" style="justify-content:flex-start">${list.length ? `<button class="btn" id="weakAny" type="button">Practise anyway</button>` : ""}<a class="btn primary" href="#">Back home</a></div></div></div>`);
+    const b = $("#weakAny"); if (b) b.onclick = () => runWeak(list);
+    return;
+  }
+  runWeak(list);
+}
+function runWeak(list) {
+  const items = shuffle(list).slice(0, 10).map(([s, ch, k]) => { const q = QUIZ[s][ch][k]; return {s, ch, k, text: q[0], answer: q[1], expl: q[5], opts: shuffle([q[1], q[2], q[3], q[4]])}; });
+  QZ = {s: items[0].s, n: 0, weak: true, i: 0, score: 0, streak: 0, bestStreak: 0, log: [], left: 0, poolSize: items.length, items};
+  showReader("var(--accent)", `<div class="reader-bar"><span class="ch">🎯</span><div class="ttl"><h2>Weak spots quiz</h2><div class="meta">${items.length} questions you missed before</div></div><div class="tools"><button class="btn" id="fullBtn" type="button">⤢ Full screen</button><a class="btn" href="#">✕ Close</a></div></div>${QWRAP}`);
+  wireBar("", ""); drawQ();
+}
+const QWRAP = `<div class="quiz-wrap"><div class="bq"><div data-bub></div></div><div class="quiz" id="quiz"></div></div>`;
+
+/* exam countdown */
+function examLeft() {
+  const x = load(acctKey("gsExamDate:"), null); if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return null;
+  const [y, m, d] = x.split("-").map(Number), t = new Date(), t0 = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  return Math.round((new Date(y, m - 1, d) - t0) / 864e5);
+}
+function countdownCard() {
+  const left = examLeft(), inp = `<input type="date" id="exDate" aria-label="Exam date" min="${new Date().toISOString().slice(0, 10)}">`;
+  let body;
+  if (left == null) body = `<h3>When is your exam?</h3><div class="sub">Pick the date and I'll work out a plan.</div><div class="dtrow">${inp}<button class="btn primary" type="button" id="exSave">Save</button></div>`;
+  else if (left < 0) body = `<h3>Your exam date has passed</h3><div class="sub">Set the next one:</div><div class="dtrow">${inp}<button class="btn primary" type="button" id="exSave">Save</button><button class="btn" type="button" id="exClear">Clear</button></div>`;
+  else {
+    let todo = 0, noq = 0;
+    MY().forEach(s => DATA[s].ch.forEach(c => { const l = DATA[s].specmap[c.n].length; if (l && specDone(s, c.n) < l) todo++; if (BEST[`${s}-${c.n}`] == null && (QUIZ[s][c.n] || []).length) noq++; }));
+    const wk = Math.max(1, Math.ceil(left / 7)), per = Math.ceil(todo / wk);
+    const plan = !todo && !noq ? "Everything is ticked and quizzed. Keep practising!" : left === 0 ? "Good luck today! 🍀" :
+      `${todo ? `About ${per} chapter${per > 1 ? "s" : ""} a week to tick off the ${todo} left.` : "All spec points ticked."} ${noq ? `${noq} chapter${noq > 1 ? "s" : ""} not quizzed yet.` : "Every chapter quizzed."}`;
+    body = `<div class="big num">${left === 0 ? "Today!" : left}${left > 0 ? `<small>day${left > 1 ? "s" : ""} left</small>` : ""}</div><div class="plan">${plan}</div>
+      <div class="dtrow" id="exEdit" hidden>${inp}<button class="btn primary" type="button" id="exSave">Save</button></div>
+      <div class="go"><button class="btn" type="button" id="exChange">Change</button><button class="btn" type="button" id="exClear">Clear</button></div>`;
+  }
+  return `<article class="hcard cdc" id="cdCard"><span class="glow"></span><div class="lbl">📅 Exam countdown</div>${body}</article>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#exChange")) { const ed = $("#exEdit"); if (ed) { ed.hidden = false; $("#exChange").hidden = true; const i = $("#exDate"); if (i) i.focus(); } return; }
+  if (e.target.closest("#exClear")) { try { localStorage.removeItem(acctKey("gsExamDate:")); } catch (x) {} renderList(); return; }
+  if (e.target.closest("#exSave")) {
+    const v = ($("#exDate") || {}).value;
+    if (!v) { toast("Pick a date first"); return; }
+    save(acctKey("gsExamDate:"), v); if (examLeft() < 0) { toast("That date has passed. Pick a future one."); try { localStorage.removeItem(acctKey("gsExamDate:")); } catch (x) {} return; }
+    renderList(); toast("Saved. You've got this! 💪");
+  }
+});
+function badgesHtml() {
+  const e = earned(), n = BADGES.filter(b => e[b[0]]).length;
+  return `<div class="sline"><span>02</span><i></i><span>${n} of ${BADGES.length} earned</span></div><h2 class="sec-title big">Your <span class="serif">badges</span></h2>
+    <div class="badges">${BADGES.map(b => `<div class="bdg ${e[b[0]] ? "got" : "locked"}"><span class="ic" aria-hidden="true">${b[1]}</span><b>${b[2]}</b><span class="how">${e[b[0]] ? "Earned " + e[b[0]] : b[3]}</span></div>`).join("")}</div>`;
+}
+
+/* flashcards (Leitner boxes 1-3, saved per account) */
+let CD = null;
+function openCards(s, n) {
+  const d = DATA[s], c = chap(s, n), qs = (QUIZ[s] || {})[n] || []; if (!c || !qs.length) return closeReader();
+  lastSeen(s, n); remember(s, "cards", n);
+  const boxes = load(acctKey("gsCards:"), {}), idx = shuffle(qs.map((_, k) => k));
+  idx.sort((a, b) => (boxes[`${s}-${n}-${a}`] || 1) - (boxes[`${s}-${n}-${b}`] || 1));
+  const deck = idx.slice(0, 20);
+  CD = {s, n, queue: deck.slice(), total: deck.length, first: 0, again: new Set(), flipped: false, done: 0};
+  showReader(uColor(s, c.u), bar(s, c, "cards", c.title + " — flashcards", `${d.name} · ${deck.length} cards · tap a card to flip it`, "") + QWRAP);
+  wireBar("", ""); drawCard();
+}
+function drawCard() {
+  if (!CD) return;
+  if (!CD.queue.length) return endCards();
+  const k = CD.queue[0], q = QUIZ[CD.s][CD.n][k];
+  CD.flipped = false;
+  $("#quiz").innerHTML = `<div class="qtop"><span>Card ${Math.min(CD.total, CD.done + 1)} of ${CD.total}</span><span class="num" style="margin-left:auto">${CD.queue.length} to go</span></div>
+    <div class="fc-scene"><div class="fc" id="fc" role="button" tabindex="0" aria-label="Flip card"><div class="fc-in">
+      <div class="fc-face fc-front"><small>Question</small><div class="t">${esc(q[0])}</div><em>Tap to flip · Space</em></div>
+      <div class="fc-face fc-back"><small>Answer</small><div class="t">${esc(q[1])}</div><div class="e">${esc(q[5] || "")}</div></div></div></div></div>
+    <div class="fc-btns"><button class="btn again" id="fcAgain" type="button" disabled>↻ Again</button><button class="btn ok" id="fcGot" type="button" disabled>Got it ✓</button></div>
+    <div class="fc-note">Keys: Space flips, ← again, → got it</div>`;
+  $("#fc").onclick = flipCard; $("#fcAgain").onclick = () => gradeCard(false); $("#fcGot").onclick = () => gradeCard(true);
+  $("#fc").focus({preventScroll: true});
+}
+function flipCard() { const f = $("#fc"); if (!f || !CD) return; CD.flipped = !CD.flipped; f.classList.toggle("flipped", CD.flipped); $("#fcAgain").disabled = $("#fcGot").disabled = !CD.flipped; }
+function gradeCard(ok) {
+  if (!CD || !CD.flipped) return;
+  const k = CD.queue.shift(), key = `${CD.s}-${CD.n}-${k}`, kk = acctKey("gsCards:"), bx = load(kk, {});
+  if (ok) { bx[key] = Math.min(3, (bx[key] || 1) + 1); CD.done++; if (!CD.again.has(k)) CD.first++; }
+  else { bx[key] = 1; CD.again.add(k); CD.queue.splice(Math.min(CD.queue.length, 3), 0, k); }
+  save(kk, bx); act("card");
+  document.dispatchEvent(new CustomEvent("gs-ans", {detail: ok}));
+  setTimeout(drawCard, RM() ? 0 : 250);
+  const f = $("#fc"); if (f && !RM()) f.style.opacity = ".4";
+}
+function endCards() {
+  const {s, n, first, total} = CD, pct = Math.round(first / total * 100);
+  $("#quiz").innerHTML = `<div class="result"><div class="ring" style="--p:${pct}"><div class="num">${first}/${total}</div></div><h3>You knew ${first} of ${total} first time</h3>
+    <p class="status" style="padding:0">${first === total ? "Every card, first go! 🌟" : "The tricky ones will show up first next time."}</p></div>
+    <div class="qnav" style="justify-content:center"><button class="btn primary" id="againBtn" type="button">↻ Go again</button><a class="btn" href="#${s}-quiz-${n}">⚡ Quiz</a><a class="btn" href="#${s}">Back to ${DATA[s].name}</a></div>`;
+  $("#againBtn").onclick = () => openCards(s, n);
+  CD = null;
+  bsay(first === total ? "Flawless! ⭐" : pct >= 60 ? "Nice round! 💪" : "Practice makes perfect 🫧", pct >= 60 ? "yay" : null);
+  if (first === total) setTimeout(() => confetti(innerWidth / 2, innerHeight * .4, 70, .8), 300);
+}
+document.addEventListener("keydown", e => {
+  if (!CD || !$("#fc") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target; if (t && t.closest && t.closest("a, input, textarea, select")) return;
+  if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); flipCard(); }
+  else if (e.key === "Enter" && !(t && t.closest && t.closest("button"))) { e.preventDefault(); flipCard(); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); gradeCard(true); } else if (e.key === "ArrowLeft") { e.preventDefault(); gradeCard(false); }
+});
+
+/* share card */
+async function drawShare() {
+  const W = 1080, cv = document.createElement("canvas"); cv.width = cv.height = W; const g = cv.getContext("2d"), F = '"Nunito","Segoe UI",system-ui,sans-serif';
+  try { await document.fonts.load("900 100px Nunito"); } catch (e) {}
+  const tot = QZ.items.length, pct = Math.round(QZ.score / tot * 100);
+  const bg = g.createLinearGradient(0, 0, W, W); bg.addColorStop(0, "#5B49C9"); bg.addColorStop(.55, "#8E63D9"); bg.addColorStop(1, "#4A7BE0"); g.fillStyle = bg; g.fillRect(0, 0, W, W);
+  [[120, 140, 90, .12], [940, 120, 60, .14], [980, 520, 130, .08], [80, 760, 110, .1], [900, 900, 80, .12], [220, 980, 40, .14], [760, 60, 30, .16]].forEach(([x, y, r, a]) => {
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = `rgba(255,255,255,${a})`; g.fill(); g.lineWidth = 3; g.strokeStyle = `rgba(255,255,255,${a + .1})`; g.stroke(); });
+  /* Bubbles-like mascot from arcs */
+  const bx = 540, by = 235, br = 130, bgd = g.createRadialGradient(bx - 40, by - 50, 10, bx, by, br);
+  bgd.addColorStop(0, "#C9BCFF"); bgd.addColorStop(1, "#7B61E8");
+  g.save(); g.shadowColor = "rgba(20,10,70,.35)"; g.shadowBlur = 40; g.shadowOffsetY = 20; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fillStyle = bgd; g.fill(); g.restore();
+  g.beginPath(); g.ellipse(bx - 50, by - 62, 36, 18, -.5, 0, 7); g.fillStyle = "rgba(255,255,255,.8)"; g.fill();
+  [-38, 38].forEach(dx => { g.beginPath(); g.arc(bx + dx, by - 6, 25, 0, 7); g.fillStyle = "#fff"; g.fill(); g.beginPath(); g.arc(bx + dx, by - 3, 12, 0, 7); g.fillStyle = "#1E1B3A"; g.fill(); g.beginPath(); g.arc(bx + dx - 4, by - 8, 4, 0, 7); g.fillStyle = "#fff"; g.fill();
+    g.beginPath(); g.arc(bx + dx * 1.7, by + 35, 13, 0, 7); g.fillStyle = "rgba(255,158,196,.7)"; g.fill(); });
+  g.beginPath(); g.arc(bx, by + 30, 28, .15 * Math.PI, .85 * Math.PI); g.lineWidth = 9; g.lineCap = "round"; g.strokeStyle = "#1E1B3A"; g.stroke();
+  g.textAlign = "center"; g.fillStyle = "#fff";
+  g.font = `900 250px ${F}`; g.fillText(`${QZ.score}/${tot}`, W / 2, 640);
+  g.font = `800 70px ${F}`; g.fillStyle = "#FFE066"; g.fillText(`${pct}%`, W / 2, 735);
+  const c = !QZ.weak && QZ.n ? chap(QZ.s, QZ.n) : null;
+  const l1 = QZ.weak ? "Weak spots quiz" : `${DATA[QZ.s].icon} ${DATA[QZ.s].name}`, l2 = QZ.weak ? "" : c ? `Ch ${c.n} · ${c.title}` : "Mixed quiz";
+  g.fillStyle = "#fff"; g.font = `900 64px ${F}`; g.fillText(l1, W / 2, 835);
+  if (l2) { g.font = `800 44px ${F}`; g.fillStyle = "rgba(255,255,255,.9)"; let t = l2; while (t.length > 3 && g.measureText(t).width > 900) t = t.slice(0, -2); if (t !== l2) t = t.trim() + "…"; g.fillText(t, W / 2, 900); }
+  g.font = `800 40px ${F}`; g.fillStyle = "rgba(255,255,255,.85)"; g.fillText("studygcse.vercel.app", W / 2, 1010);
+  return cv;
+}
+async function shareScore() {
+  const btn = $("#shareBtn"); if (btn) btn.disabled = true;
+  try {
+    const cv = await drawShare(), blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    if (!blob) { toast("Couldn't make the picture"); return; }
+    const file = new File([blob], "my-score.png", {type: "image/png"});
+    if (navigator.share && navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file], title: "My score", text: `I got ${QZ.score}/${QZ.items.length} on GCSE Study!`}); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-score.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Picture saved. Share it with friends!");
+  } catch (e) { toast("Sharing didn't work here."); } finally { if (btn) btn.disabled = false; }
+}
+document.addEventListener("click", e => { if (e.target.closest("#shareBtn")) shareScore(); });
 
 function closeReader() {
   setFull(false); const r = $("#reader"); clearTimeout(closeT);
@@ -1193,16 +1454,18 @@ function closeReader() {
 function route() {
   const h = location.hash.slice(1);
   page = (h === "quizzes" || h === "support") ? h : null;
-  const m = h.match(/^(biology|chemistry|physics|maths|humanbio|cs|geography)(?:-(ch|slides|spec|quiz|exam)(?:-(\d+))?)?$/);
+  const m = h.match(/^(biology|chemistry|physics|maths|humanbio|cs|geography)(?:-(ch|slides|spec|quiz|exam|cards)(?:-(\d+))?)?$/);
   const ns = m ? m[1] : null;
   if (ns !== subj) { subj = ns; unitFilter = 0; query = ""; }
   if (page) { subj = null; }
   const vk = page || subj || "home"; if (vk !== viewKey) { animNext = true; viewKey = vk; }
-  render();
+  render(); if (!/^cards-/.test(h)) CD = null;
+  if (h === "weak") { startWeak(); return; }
   if (!m || !m[2]) { closeReader(); window.scrollTo({top: 0, behavior: "instant"}); return; }
   const n = m[3] ? +m[3] : 0;
   if (m[2] === "ch" && n) openChapter(subj, n);
   else if (m[2] === "slides" && n) openSlides(subj, n);
+  else if (m[2] === "cards" && n) openCards(subj, n);
   else if (m[2] === "spec" && n) openSpec(subj, n);
   else if (m[2] === "spec") openAllSpec(subj);
   else if (m[2] === "quiz") { startQuiz(subj, n); }
@@ -1211,5 +1474,6 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 route();
+if (!location.hash || location.hash === "#") dailyHello();
 </script>
 </body></html>

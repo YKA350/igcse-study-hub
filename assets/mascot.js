@@ -2,7 +2,7 @@
    <div data-bub></div>            -> becomes a mascot (size/position set by the page)
    <div data-bub data-hi="A|B">     -> custom things it says when tapped
    <script src="/assets/mascot.js" data-float> -> also adds a small one in the bottom corner (not inside iframes)
-   window.gsMascot.say(text, "yay"|"sad"), .shy(true|false)
+   window.gsMascot.say(text, "yay"|"sad"), .shy(true|false), .outfit("biology"|"chemistry"|"physics"|"maths"|"humanbio"|"cs"|"geography"|"")
    Reacts to document event "gs-ans" (detail: true/false). */
 (function () {
   if (window.gsMascot) return;
@@ -52,7 +52,41 @@
     el.removeAttribute('data-bub'); el.classList.add('bub');
     el.setAttribute('role', 'button'); el.tabIndex = 0;
     if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', 'Bubbles, the GCSE Study mascot');
+    el.__fixed = !!norm(el.getAttribute('data-outfit'));
     el.innerHTML = '<span class="say" aria-live="polite"></span><span class="zz" aria-hidden="true">z<i>z</i><b>z</b></span>' + svg();
+    dress(el, el.__fixed ? norm(el.getAttribute('data-outfit')) : curOutfit);
+  }
+
+  /* ---- outfits: a small accessory per subject, drawn inside the 100x100 viewBox ---- */
+  var OUT = {
+    biology: '<path d="M50 10Q50 5 51 1" fill="none" stroke="#1F8A47" stroke-width="2.6" stroke-linecap="round"/><path d="M51 4Q60 -1 68 4Q60 11 51 4Z" fill="#37C06A" stroke="#1F8A47" stroke-width="1.4"/><path d="M50 6Q41 1 34 6Q42 12 50 6Z" fill="#5BD487" stroke="#1F8A47" stroke-width="1.4"/>',
+    chemistry: '<path d="M14 28Q50 18 86 28" fill="none" stroke="#0F6E7D" stroke-width="5" stroke-linecap="round"/><rect x="26" y="21" width="22" height="15" rx="7.5" fill="#BEEFF5" fill-opacity=".75" stroke="#1C9AAE" stroke-width="3.2"/><rect x="52" y="21" width="22" height="15" rx="7.5" fill="#BEEFF5" fill-opacity=".75" stroke="#1C9AAE" stroke-width="3.2"/><path d="M48 28h4" stroke="#1C9AAE" stroke-width="3"/><path d="M31 26q3-2 6-1" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>',
+    physics: '<ellipse cx="50" cy="11" rx="26" ry="6.5" fill="none" stroke="#4C6EF5" stroke-width="3"/><ellipse cx="50" cy="11" rx="26" ry="6.5" fill="none" stroke="#9DB0FF" stroke-width="1.2" transform="rotate(-24 50 11)"/><circle cx="50" cy="11" r="3.4" fill="#4C6EF5"/><circle cx="75" cy="13" r="2.8" fill="#FFD84D" stroke="#4C6EF5" stroke-width="1"/>',
+    maths: '<path d="M36 22v9q14 8 28 0v-9" fill="#F08A24" stroke="#C96A0C" stroke-width="2" stroke-linejoin="round"/><path d="M50 5L82 18L50 31L18 18Z" fill="#FFA94D" stroke="#C96A0C" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 18L78 22V34" fill="none" stroke="#C96A0C" stroke-width="2" stroke-linecap="round"/><circle cx="78" cy="35" r="3" fill="#FFD84D" stroke="#C96A0C" stroke-width="1.2"/>',
+    humanbio: '<path d="M80 36C70 28 70 20 76 18C79 17 80 19 80 21C80 19 82 17 85 18C91 20 90 28 80 36Z" fill="#FF5C9A" stroke="#C2336E" stroke-width="1.6" stroke-linejoin="round"/><path d="M78 21q-3 0-3 3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    cs: '<path d="M15 54C13 22 31 11 50 11S87 22 85 54" fill="none" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/><rect x="8" y="45" width="11" height="22" rx="5" fill="#22B8CF" stroke="#334155" stroke-width="2.4"/><rect x="81" y="45" width="11" height="22" rx="5" fill="#22B8CF" stroke="#334155" stroke-width="2.4"/><path d="M87 66Q86 82 66 79" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/><circle cx="63" cy="79" r="4" fill="#22B8CF" stroke="#334155" stroke-width="2"/>',
+    geography: '<ellipse cx="50" cy="27" rx="38" ry="8.5" fill="#D9A55B" stroke="#8A5A1E" stroke-width="2.4"/><path d="M29 25C28 8 38 3 50 3S72 8 71 25Q50 31 29 25Z" fill="#E8B96E" stroke="#8A5A1E" stroke-width="2.4" stroke-linejoin="round"/><path d="M29.500 20Q50 26 70.500 20" fill="none" stroke="#2E8B6A" stroke-width="4"/><circle cx="50" cy="19" r="4.600" fill="#fff" stroke="#8A5A1E" stroke-width="1.600"/><path d="M50 15.500l1.500 3.500-1.500 3.500-1.500-3.500z" fill="#E03E3E"/>'
+  };
+  var SUBJ_RE = /(?:^|[\/#_-])(human-?bio(?:logy)?|biology|chemistry|physics|maths|computer-?science|cs|geography)(?=$|[\/#_.-])/i;
+  function norm(k) { k = (k || '').toLowerCase().replace(/[^a-z]/g, ''); if (/^humanbio/.test(k)) return 'humanbio'; if (/^computerscience$|^cs$/.test(k)) return 'cs'; return OUT[k] ? k : ''; }
+  function detect() {
+    var b = document.body, m, c;
+    if (b) { m = (b.className || '').match(/(?:^|\s)s-([a-z]+)/); if (m && (c = norm(m[1]))) return c; if (b.getAttribute('data-subject') && (c = norm(b.getAttribute('data-subject')))) return c; }
+    m = location.pathname.match(SUBJ_RE); if (m && (c = norm(m[1]))) return c;
+    m = location.hash.match(SUBJ_RE); if (m && (c = norm(m[1]))) return c;
+    return '';
+  }
+  function dress(el, name) {
+    var g = el.querySelector('.outfit'); if (g) g.remove();
+    if (!name || !OUT[name]) { el.removeAttribute('data-wears'); return; }
+    var svgEl = el.querySelector('svg'); if (!svgEl) return;
+    var ns = 'http://www.w3.org/2000/svg', t = document.createElementNS(ns, 'g'); t.setAttribute('class', 'outfit');
+    t.innerHTML = OUT[name]; svgEl.appendChild(t); el.setAttribute('data-wears', name);
+  }
+  var curOutfit = '';
+  function outfit(name) {
+    curOutfit = norm(name) || (name === '' || name == null ? '' : curOutfit);
+    all().forEach(function (b) { if (!b.__fixed) dress(b, curOutfit); }); return curOutfit;
   }
   function mountAll(root) { [].forEach.call((root || document).querySelectorAll('[data-bub]'), build); }
   function all() { return [].slice.call(document.querySelectorAll('.bub')); }
@@ -73,7 +107,8 @@
   function init() {
     if (!document.body) return;
     var st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
-    mountAll();
+    curOutfit = detect(); mountAll();
+    addEventListener('hashchange', function () { outfit(detect()); });
     new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (x) { if (x.nodeType === 1) { if (x.hasAttribute('data-bub')) build(x); mountAll(x); } }); }); })
       .observe(document.body, { childList: true, subtree: true });
     var framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; }
@@ -145,6 +180,6 @@
     addEventListener('gs-theme', function () { var d = window.gsTheme && gsTheme.get() === 'dark'; say(d ? 'Lights off 🌙' : 'Lights on ☀️', 'yay'); });
     document.addEventListener('gs-ans', function (e) { var b = main(); say(pick(e.detail ? GOOD : BAD), e.detail ? 'yay' : 'sad', b); if (e.detail && b) puff(b, 7, 30); });
   }
-  window.gsMascot = { say: say, mount: mountAll, shy: function (on) { all().forEach(function (b) { b.classList.toggle('shy', !!on); }); } };
+  window.gsMascot = { outfit: outfit, say: say, mount: mountAll, shy: function (on) { all().forEach(function (b) { b.classList.toggle('shy', !!on); }); } };
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
 })();
