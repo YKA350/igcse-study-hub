@@ -384,6 +384,21 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0; 
   @keyframes gsShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
   @keyframes gsToastIn { from { opacity: 0; translate: 0 14px; } }
 }
+/* dashboard */
+.dash { display: grid; gap: 20px; margin-bottom: 24px; } .dash h2 { margin: 0; font: 900 20px var(--font); } .dash .sub { color: var(--muted); font-size: 14px; }
+.dl1 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; } .dl1 .btn { cursor: pointer; border: 0; }
+.xp { background: var(--soft); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 900; font-size: 14px; }
+.dweek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.dwk small { display: block; color: var(--muted); font-weight: 800; margin-bottom: 6px; } .dwk span { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 50%; background: var(--soft); width: 40px; margin: 0 auto; font-size: 18px; transition: transform .25s cubic-bezier(.3,1.6,.5,1), background .25s; }
+.dwk.on span { background: var(--streak-bg); } .dwk.today span { outline: 2px dashed var(--accent, #6C4CF1); outline-offset: 2px; } .dwk:hover span { transform: scale(1.12); }
+.dhead, .drow { display: grid; grid-template-columns: minmax(130px, 1.1fr) minmax(170px, 1.4fr) minmax(170px, 1.4fr); gap: 8px 22px; align-items: center; padding: 10px 12px; }
+.dhead { color: var(--muted); font: 800 12px var(--font); text-transform: uppercase; letter-spacing: .04em; }
+.drow { border-top: 2px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--ink); transition: background .2s, transform .2s; } .drow:hover { background: var(--soft); transform: translateX(3px); }
+.dn { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; } .dn i { width: 13px; height: 13px; border-radius: 50%; background: var(--c); flex: none; }
+.dm { display: flex; flex-direction: column; gap: 6px; min-width: 0; } .dl { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; } .dl span + span { color: var(--muted); }
+.dbar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--line); } .dbar i { background: var(--c); width: var(--w); animation: dgrow 1s cubic-bezier(.2,.7,.2,1) both; } .dbar i.lt { opacity: .35; } @keyframes dgrow { from { width: 0; } }
+@media (max-width: 760px) { .dhead { display: none; } .drow { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .dbar i { animation: none; } .drow, .dwk span { transition: none; } }
 /* ---------- study extras: cards, weak spots, countdown, badges ---------- */
 .bq { position: sticky; top: 0; height: 0; z-index: 6; }
 .bq .bub { position: absolute; right: 0; top: -8px; width: 54px; height: 54px; }
@@ -513,7 +528,7 @@ function chooser(force) {
     el.remove(); tabs(); route(); toast("Subjects saved ✓");
   };
 }
-document.addEventListener("click", e => { if (e.target.closest("#mysubj")) chooser(true); });
+document.addEventListener("click", e => { if (e.target.closest("#mysubj, #manageCourses")) chooser(true); });
 /* ---- sync progress to the signed-in account (Firestore users/<uid>) so it follows the student to any device ---- */
 function startSync() {
   if (!window.cloudLoad || !window.authUser || window.__syncOn) return; window.__syncOn = true;
@@ -718,9 +733,28 @@ function unitSections(s, q, withSubjectHead) {
   return {html, shown};
 }
 
+function dashHtml() {
+  const my = MY(), p = load(acctKey("gsProg:"), {}), st = load(acctKey("gsStreak:"), {}), bx = load(acctKey("gsCards:"), {}), e = earned(), d0 = dayN();
+  const studied = new Set(st.days || []); if (st.last && st.n) for (let i = 0; i < st.n; i++) studied.add(st.last - i);
+  const dow = (new Date().getDay() + 6) % 7, mon = d0 - dow;
+  const week = "MTWTFSS".split("").map((l, i) => { const d = mon + i, on = studied.has(d); return `<div class="dwk${d === d0 ? " today" : ""}${on ? " on" : ""}"><small>${l}</small><span aria-label="${on ? "Studied" : d > d0 ? "Upcoming" : "Not studied"}">${on ? "🔥" : ""}</span></div>`; }).join("");
+  const days = week.split("dwk on").length - 1;
+  const xp = (p.ans || 0) * 10 + (p.cards || 0) * 5 + (p.quizzes || 0) * 30 + (p.exams || 0) * 40 + Object.keys(e).length * 100;
+  const rows = my.map(s => {
+    const D = DATA[s], tot = Object.values(QUIZ[s]).reduce((a, v) => a + v.length, 0), sa = (p.sa || {})[s] || {n: 0, ok: 0}, ans = Math.min(sa.n, tot);
+    let cards = 0, known = 0, seen = 0; Object.keys(QUIZ[s]).forEach(n => QUIZ[s][n].forEach((_, k) => { cards++; const b = bx[`${s}-${n}-${k}`]; if (b) { seen++; if (b >= 3) known++; } }));
+    const ap = tot ? ans / tot * 100 : 0, kp = cards ? known / cards * 100 : 0, sp = cards ? (seen - known) / cards * 100 : 0;
+    return `<a class="drow" href="#${s}" style="--c:${sColor(s)}"><span class="dn"><i></i>${D.name}</span>
+      <span class="dm"><span class="dl"><span>${tot ? `<b>${ans}</b> / ${tot}` : "Exam questions only"}</span><span>${sa.n ? "avg " + Math.round(sa.ok / sa.n * 100) + "%" : tot ? "not started" : ""}</span></span><span class="dbar"><i style="--w:${ap.toFixed(1)}%"></i></span></span>
+      <span class="dm"><span class="dl"><span>${cards ? `<b>${known}</b> / ${cards} confident` : "No flashcards yet"}</span><span>${cards ? cards - seen + " new" : ""}</span></span><span class="dbar"><i style="--w:${kp.toFixed(1)}%"></i><i class="lt" style="--w:${sp.toFixed(1)}%"></i></span></span></a>`;
+  }).join("");
+  return `<section class="dash" aria-label="Your progress"><div class="hcard dtop"><div class="dl1"><div><h2>This week</h2><div class="sub">${days} of 7 days · ${streakNow() ? streakNow() + " day streak" : "start a streak today"}</div></div><span class="xp">⚡ ${xp.toLocaleString()} XP</span></div><div class="dweek">${week}</div></div>
+    <div class="hcard dcourses"><div class="dl1"><h2>${my.length} course${my.length > 1 ? "s" : ""}</h2><button class="btn" type="button" id="manageCourses">Manage courses</button></div>
+    <div class="dhead"><span>Subject</span><span>Questions answered</span><span>Flashcards</span></div>${rows}</div></section>`;
+}
 function homeCards() {
   const my = MY();
-  return `<div class="homegrid">${contCard()}${qotdCard(false)}</div><div class="homerow">${weakCard()}${countdownCard()}</div>
+  return `${dashHtml()}<div class="homegrid">${contCard()}${qotdCard(false)}</div><div class="homerow">${weakCard()}${countdownCard()}</div>
     <div class="sline"><span>01</span><i></i><span>${my.length} chosen · change them in 🎯 My subjects</span></div><h2 class="sec-title big">Your <span class="serif">subjects</span></h2><div class="subjects">${my.map(s => {
     const d = DATA[s], done = allDone(s), tot = d.spec.length, pct = Math.round(done / tot * 100);
     const pages = d.ch.reduce((a, c) => a + c.np, 0);
@@ -1410,7 +1444,7 @@ function checkBadges(silent) {
 }
 function act(kind) {
   const k = acctKey("gsStreak:"), st = load(k, {last: 0, n: 0}), d = dayN();
-  if (st.last !== d) { st.n = st.last === d - 1 ? st.n + 1 : 1; st.last = d; save(k, st); }
+  if (st.last !== d) { st.n = st.last === d - 1 ? st.n + 1 : 1; st.last = d; st.days = (st.days || []).filter(x => x > d - 21).concat(d); save(k, st); }
   const hr = new Date().getHours(), dow = new Date().getDay();
   prog(p => { if (kind === "ans") p.ans = (p.ans || 0) + 1; else if (kind === "card") p.cards = (p.cards || 0) + 1; else if (kind === "quiz") p.quizzes = (p.quizzes || 0) + 1; else if (kind === "exam") p.exams = (p.exams || 0) + 1;
     if (hr >= 4 && hr < 8) p.early = 1; if (hr >= 21 || hr < 4) p.night = 1; if (dow === 0 || dow === 6) p.weekend = 1; });
@@ -1426,7 +1460,7 @@ function dailyHello() {
 /* weak spots: {"s|ch|k": rightSinceLastWrong}; leaves the list after 2 right answers */
 const wkKey = (s, c, k) => s + "|" + c + "|" + k;
 function noteAnswer(s, c, k, ok) {
-  prog(p => { p.subs = p.subs || {}; p.subs[s] = 1; });
+  prog(p => { p.subs = p.subs || {}; p.subs[s] = 1; p.sa = p.sa || {}; const x = p.sa[s] = p.sa[s] || {n: 0, ok: 0}; x.n++; if (ok) x.ok++; });
   act("ans");
   if (k == null || !DATA[s]) return;
   const kk = acctKey("gsWeak:"), w = load(kk, {}), id = wkKey(s, c, k);
