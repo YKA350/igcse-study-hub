@@ -503,8 +503,18 @@ function chooser(force) {
   };
 }
 document.addEventListener("click", e => { if (e.target.closest("#mysubj")) chooser(true); });
-window.addEventListener("authchange", () => { animNext = true; render(); chooser(false); });
-if (window.authUser) chooser(false);
+function nameAsk() {
+  const u = window.authUser; if (!u || (u.displayName || "").trim() || document.getElementById("nameAsk") || !window.authSetName) return;
+  const d = document.createElement("div"); d.id = "nameAsk";
+  d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#1e1b3acc;display:flex;align-items:center;justify-content:center;padding:18px";
+  d.innerHTML = `<form style="background:var(--card,#fff);color:var(--ink,#1E1B3A);border-radius:24px;max-width:380px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 30px 70px #0006"><div style="font-size:42px">👋</div><h2 style="margin:6px 0 4px;font-size:22px">Choose your display name</h2><p style="color:var(--muted,#5d5a7e);font-size:14px;margin:0 0 14px">This is the name Bubbles will use when it says hello.</p><input id="nameIn" maxlength="40" required placeholder="Your name" autocomplete="name" style="width:100%;padding:13px 14px;border-radius:14px;border:2px solid #d8d2ff;font:inherit;font-size:16px;background:transparent;color:inherit"><p id="nameErr" style="color:#d33;font-size:13px;min-height:18px;margin:6px 0"></p><button style="width:100%;padding:13px;border:0;border-radius:999px;background:#6C4CF1;color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer">Save name</button></form>`;
+  document.body.appendChild(d);
+  const f = d.querySelector("form"), inp = d.querySelector("#nameIn"); inp.focus();
+  f.onsubmit = async e => { e.preventDefault(); const n = inp.value.trim().replace(/\s+/g, " "); if (n.length < 2) { d.querySelector("#nameErr").textContent = "Please type at least 2 letters."; return; }
+    try { await window.authSetName(n); d.remove(); toast("Nice to meet you, " + n.split(" ")[0] + "! 👋"); if (!location.hash || location.hash === "#") render(); } catch (x) { d.querySelector("#nameErr").textContent = "Couldn't save. Check your connection and try again."; } };
+}
+window.addEventListener("authchange", () => { animNext = true; render(); chooser(false); nameAsk(); });
+if (window.authUser) { chooser(false); nameAsk(); }
 
 
 function header() {
