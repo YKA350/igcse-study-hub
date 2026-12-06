@@ -402,6 +402,7 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0; 
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-top: 4px; }
 .reader-bar .rd-bub.bub { width: 56px; height: 56px; flex: none; margin: -6px 2px -6px auto; }
 @media (max-width: 700px) { .reader-bar .rd-bub.bub { width: 44px; height: 44px; margin: 0 0 0 auto; } }
+.rate-row { margin: 16px 0 6px; } .rate-row .btn { font-size: 15px; }
 .bgrp { font: 900 17px var(--font); margin: 22px 0 10px; } .bgrp small { font: 800 13px var(--font); color: var(--muted); margin-left: 6px; }
 .bdg { background: var(--panel); border-radius: var(--r-md); box-shadow: var(--shadow); padding: 14px 12px; text-align: center; min-width: 0; }
 .bdg .ic { font-size: 34px; line-height: 1.1; display: block; }
@@ -433,7 +434,7 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0; 
 @media (prefers-reduced-motion: reduce) { .fc-in { transition: none; } }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 300; overflow: hidden; }
 .confetti i { position: absolute; width: 9px; height: 13px; border-radius: 2px; }</style>
-<script type="module" src="assets/auth-guard.js"></script><script src="assets/site-config.js"></script><script src="assets/mascot.js" defer></script><script src="assets/protect.js"></script><script src="assets/timer.js" defer></script><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="theme-color" content="#6D5DD3"><script src="/assets/pwa.js" defer></script></head>
+<script type="module" src="assets/auth-guard.js"></script><script src="assets/site-config.js"></script><script src="assets/mascot.js" defer></script><script src="assets/protect.js"></script><script src="assets/timer.js" defer></script><script type="module" src="/assets/reviews.js"></script><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"><meta name="theme-color" content="#6D5DD3"><script src="/assets/pwa.js" defer></script></head>
 <body>
 <nav class="switcher" aria-label="Subjects"><div class="in" id="tabs"></div></nav>
 <div class="wrap">
@@ -509,7 +510,7 @@ document.addEventListener("click", e => { if (e.target.closest("#mysubj")) choos
 function startSync() {
   if (!window.cloudLoad || !window.authUser || window.__syncOn) return; window.__syncOn = true;
   const em = window.authUser.email || "", tk = ORDER.map(s => DATA[s].tickKey).filter(Boolean);
-  const BASES = ["gsProg:", "gsBadges:", "gsCards:", "gsStreak:", "gsWeak:", "gsExamDate:", "gsLastTool:", "mySubjects:", "sciQuizBest", "sciSeen", ...tk, ...ORDER.map(s => "sciLast-" + s)];
+  const BASES = ["gsProg:", "gsBadges:", "gsCards:", "gsStreak:", "gsWeak:", "gsExamDate:", "gsLastTool:", "gsReview:", "mySubjects:", "sciQuizBest", "sciSeen", ...tk, ...ORDER.map(s => "sciLast-" + s)];
   const DEEP = new Set(["gsProg:", "gsBadges:", "sciQuizBest", "sciSeen", ...tk]);
   const ln = b => b.endsWith(":") ? b + em : b, fld = b => b.replace(/:$/, "");
   const get = b => { try { return localStorage.getItem(ln(b)); } catch (e) { return null; } };
@@ -548,6 +549,54 @@ function startSync() {
     setInterval(scan, 5000); addEventListener("pagehide", scan); document.addEventListener("visibilitychange", () => { if (document.hidden) scan(); });
   })();
 }
+/* ---- ratings & reviews: popup for students who have used the site for a while ---- */
+const BAD_WORDS = /\b(fuck|shit|bitch|cunt|dick|nigg|fag|whore|slut|rape|porn|sex)\w*/i;
+function reviewName() { const u = window.authUser || {}, p = (u.displayName || "").trim().split(/\s+/); return p.length > 1 ? p[0] + " " + p[p.length - 1][0] + "." : (p[0] || "Student"); }
+async function reviewAsk(manual) {
+  if (!window.gsReviews || !window.authUser || document.getElementById("rvAsk")) return;
+  const em = window.authUser.email, RK = "gsReview:" + em;
+  const mine = await window.gsReviews.mine().catch(() => null);
+  if (!manual) { const st = load(RK, {}); if (st.done || mine || (st.snooze && st.snooze > Date.now())) return; }
+  let rating = mine ? +mine.rating : 0;
+  const d = document.createElement("div"); d.id = "rvAsk";
+  d.style.cssText = "position:fixed;inset:0;z-index:9998;background:#1e1b3acc;display:flex;align-items:center;justify-content:center;padding:18px";
+  d.innerHTML = `<form style="background:var(--panel,#fff);color:var(--ink,#1E1B3A);border-radius:24px;max-width:420px;width:100%;padding:26px 24px;text-align:center;box-shadow:0 30px 70px #0006" aria-labelledby="rvT">
+    <div style="font-size:40px">⭐</div><h2 id="rvT" style="margin:4px 0 4px;font-size:22px">${mine ? "Edit your review" : "How is GCSE Study going?"}</h2>
+    <p style="color:var(--muted,#5d5a7e);font-size:14px;margin:0 0 12px">Your honest review helps other students decide. It shows on the site as <b>${esc(reviewName())}</b></p>
+    <div id="rvStars" role="radiogroup" aria-label="Your rating" style="display:flex;justify-content:center;gap:6px;margin-bottom:10px">${[1,2,3,4,5].map(i => `<button type="button" role="radio" aria-checked="false" aria-label="${i} star${i > 1 ? "s" : ""}" data-v="${i}" style="font-size:36px;line-height:1;background:none;border:0;cursor:pointer;padding:2px 3px;color:#c9c6dd">★</button>`).join("")}</div>
+    <textarea id="rvText" maxlength="300" rows="4" placeholder="What do you like? What could be better? (optional)" style="width:100%;padding:12px 14px;border-radius:14px;border:2px solid #d8d2ff;font:inherit;font-size:15px;background:transparent;color:inherit;resize:vertical"></textarea>
+    <p id="rvErr" style="color:#d33;font-size:13px;min-height:18px;margin:6px 0" role="alert"></p>
+    <button id="rvGo" style="width:100%;padding:13px;border:0;border-radius:999px;background:#6C4CF1;color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer">${mine ? "Save review" : "Post review"}</button>
+    <button id="rvNo" type="button" style="margin-top:8px;background:none;border:0;color:var(--muted,#5d5a7e);font:inherit;font-weight:700;cursor:pointer;padding:8px">${manual ? "Cancel" : "Not now"}</button>
+    ${mine ? `<button id="rvDel" type="button" style="display:block;margin:0 auto;background:none;border:0;color:#d33;font:inherit;font-weight:700;cursor:pointer;font-size:13px">Delete my review</button>` : ""}</form>`;
+  document.body.appendChild(d);
+  const stars = [...d.querySelectorAll("#rvStars button")], txt = d.querySelector("#rvText"), err = d.querySelector("#rvErr");
+  txt.value = mine ? (mine.text || "") : "";
+  const paintS = () => stars.forEach(b => { const on = +b.dataset.v <= rating; b.style.color = on ? "#FFB400" : "#c9c6dd"; b.setAttribute("aria-checked", +b.dataset.v === rating ? "true" : "false"); });
+  stars.forEach(b => b.onclick = () => { rating = +b.dataset.v; paintS(); err.textContent = ""; }); paintS();
+  const close = () => d.remove();
+  d.querySelector("#rvNo").onclick = () => { if (!manual) save(RK, {snooze: Date.now() + 7 * 864e5}); close(); };
+  const del = d.querySelector("#rvDel"); if (del) del.onclick = async () => { try { await window.gsReviews.remove(); save(RK, {}); close(); toast("Review deleted"); } catch (e) { err.textContent = "Couldn't delete. Try again."; } };
+  d.querySelector("form").onsubmit = async e => {
+    e.preventDefault(); const t = txt.value.trim().replace(/\s+/g, " ");
+    if (!rating) { err.textContent = "Please tap the stars to give a rating."; return; }
+    if (/https?:|www\.|\.com\b/i.test(t)) { err.textContent = "Please don't include links."; return; }
+    if (BAD_WORDS.test(t)) { err.textContent = "Please keep it friendly. Rude words aren't allowed."; return; }
+    const go = d.querySelector("#rvGo"); go.disabled = true;
+    try { await window.gsReviews.save({name: reviewName(), rating, text: t}); save(RK, {done: 1}); prog(p => { p.reviewed = 1; }); checkBadges(); close(); toast("Thank you! Your review is live 💜"); }
+    catch (x) { go.disabled = false; err.textContent = "Couldn't post it. Check your connection and try again."; }
+  };
+  stars[Math.max(0, rating - 1)].focus();
+}
+document.addEventListener("click", e => { if (e.target.closest("#rateBtn")) reviewAsk(true); });
+function reviewSoon() {
+  if (window.__rvTried || !window.authUser) return;
+  const go = () => { if (window.__rvTried) return; window.__rvTried = 1;
+    const p = load(acctKey("gsProg:"), {}), days = p.first ? (Date.now() - p.first) / 864e5 : 0;
+    if ((p.ans || 0) >= 30 && days >= 2 && (!location.hash || location.hash === "#" || location.hash === "#home")) setTimeout(() => { if (!document.getElementById("nameAsk") && !document.getElementById("chooser")) reviewAsk(false); }, 4000); };
+  prog(p => { if (!p.first) p.first = Date.now(); });
+  if (window.gsReviews) go(); else addEventListener("gsreviews", go, {once: true});
+}
 function nameAsk() {
   const u = window.authUser; if (!u || (u.displayName || "").trim() || document.getElementById("nameAsk") || !window.authSetName) return;
   const d = document.createElement("div"); d.id = "nameAsk";
@@ -558,8 +607,8 @@ function nameAsk() {
   f.onsubmit = async e => { e.preventDefault(); const n = inp.value.trim().replace(/\s+/g, " "); if (n.length < 2) { d.querySelector("#nameErr").textContent = "Please type at least 2 letters."; return; }
     try { await window.authSetName(n); d.remove(); toast("Nice to meet you, " + n.split(" ")[0] + "! 👋"); if (!location.hash || location.hash === "#") render(); } catch (x) { d.querySelector("#nameErr").textContent = "Couldn't save. Check your connection and try again."; } };
 }
-window.addEventListener("authchange", () => { animNext = true; render(); chooser(false); nameAsk(); startSync(); });
-if (window.authUser) { chooser(false); nameAsk(); startSync(); }
+window.addEventListener("authchange", () => { animNext = true; render(); chooser(false); nameAsk(); startSync(); reviewSoon(); });
+if (window.authUser) { chooser(false); nameAsk(); startSync(); reviewSoon(); }
 
 
 function header() {
@@ -679,7 +728,11 @@ function homeCards() {
         ${lc ? `<div class="continue">Last opened: <a href="#${s}-ch-${lc.n}">Ch ${lc.n} ${esc(lc.title)}</a></div>` : ""}
         <div class="actions"><a class="btn primary" href="#${s}">Open ${d.name}</a>${EXAM[s] ? `<a class="btn quiz" href="#${s}-exam">📝 Exam questions</a>` : ""}<a class="btn quiz" href="#${s}-quiz">⚡ Quick quiz</a></div>
       </div></article>`;
-  }).join("")}</div>${badgesHtml()}`;
+  }).join("")}</div>${badgesHtml()}${reviewsHtml()}`;
+}
+function reviewsHtml() {
+  return `<div class="sline"><span>03</span><i></i><span>Student reviews</span></div><h2 class="sec-title big">What students <span class="serif">say</span></h2>
+    <div data-reviews data-empty="1" data-max="6"></div><div class="rate-row"><button class="btn primary" id="rateBtn" type="button">⭐ Rate GCSE Study</button></div>`;
 }
 
 function pageHTML() {
@@ -1313,7 +1366,7 @@ const BADGES = [
   ["weak1","🎯","Back to basics","Practise your weak spots","Smart revision"],["fixed1","🔧","Fixed it","Clear a weak spot (right twice)","Smart revision"],["fixed10","🛠️","Fix-it expert","Clear 10 weak spots","Smart revision"],["plan","📅","Planner","Set your exam date","Smart revision"],["focus","⏱️","Focused","Finish a 25-minute focus session","Smart revision"],
   ["subs3","🧭","Explorer","Answer quiz questions in 3 subjects","Explore"],["subs5","🌍","Polymath","Answer quiz questions in 5 subjects","Explore"],["early","🌅","Early bird","Study before 8am","Explore"],["night","🦉","Night owl","Study after 9pm","Explore"],["weekend","🏖️","Weekend warrior","Study on a weekend","Explore"],
   ["share","📤","Show-off","Share a quiz score","Fun"],["dark","🌙","Night mode","Switch to dark mode","Fun"],["installed","📲","App installed","Install GCSE Study as an app","Fun"],
-  ["pop","🫧","Pop!","Pop Bubbles (tap it 5 times fast)","Fun"],["drag","🤹","Bubble wrangler","Drag Bubbles around","Fun"],["spin","🌀","Spinner","Double-tap Bubbles to spin it","Fun"],["tickle","😄","Tickler","Tickle Bubbles (hover on it)","Fun"],["wake","😴","Sleepyhead","Wake Bubbles from a nap","Fun"]];
+  ["review","⭐","Reviewer","Leave a review for GCSE Study","Fun"],["pop","🫧","Pop!","Pop Bubbles (tap it 5 times fast)","Fun"],["drag","🤹","Bubble wrangler","Drag Bubbles around","Fun"],["spin","🌀","Spinner","Double-tap Bubbles to spin it","Fun"],["tickle","😄","Tickler","Tickle Bubbles (hover on it)","Fun"],["wake","😴","Sleepyhead","Wake Bubbles from a nap","Fun"]];
 const earned = () => load(acctKey("gsBadges:"), {});
 let awardQ = 0;
 function award(id, silent) {
@@ -1340,9 +1393,9 @@ function checkBadges(silent) {
   [[1,"spec1"],[25,"spec25"],[100,"spec100"],[250,"spec250"]].forEach(([n, id]) => { if (ticks >= n) A(id); });
   if (chs >= 1) A("chapter"); if (chs >= 5) A("chapters5"); if (chs >= 10) A("chapters10"); if (sdone) A("subjdone");
   if ((p.weakRuns || 0) >= 1) A("weak1"); if ((p.fixed || 0) >= 1) A("fixed1"); if ((p.fixed || 0) >= 10) A("fixed10");
-  if (p.plan) A("plan"); if (p.focus) A("focus"); if (p.shared) A("share"); if (p.dark) A("dark");
+  if (p.reviewed) A("review"); if (p.plan) A("plan"); if (p.focus) A("focus"); if (p.shared) A("share"); if (p.dark) A("dark");
   const ns = Object.keys(p.subs || {}).length; if (ns >= 3) A("subs3"); if (ns >= 5) A("subs5");
-  ["early","night","weekend","pop","drag","spin","tickle","wake","installed"].forEach(id => { if (p[id]) A(id); });
+  ["early","night","weekend","pop","drag","spin","tickle","wake","installed","reviewed"].forEach(id => { if (p[id]) A(id); });
 }
 function act(kind) {
   const k = acctKey("gsStreak:"), st = load(k, {last: 0, n: 0}), d = dayN();
