@@ -14,7 +14,11 @@
     '.bub.yay{animation:gsjump .7s cubic-bezier(.3,1.6,.5,1)}.bub.sad{animation:gswob .5s ease}' +
     '.bub .say{position:absolute;right:calc(100% - 6px);bottom:70%;background:#fff;color:#1E1B3A;font:800 13.5px/1.3 "Nunito","Segoe UI",system-ui,sans-serif;padding:8px 12px;border-radius:14px 14px 4px 14px;white-space:nowrap;box-shadow:0 8px 20px rgba(20,10,60,.2);opacity:0;transform:translateY(6px) scale(.9);transition:.25s;pointer-events:none;z-index:3}' +
     '.bub.say-r .say{right:auto;left:calc(100% - 6px);border-radius:14px 14px 14px 4px}' +
-    '.bub .say.on{opacity:1;transform:none}' +
+    '.bub .say.on{opacity:1;transform:none}.bub .say{display:none!important}' +
+    '#gs-say{position:fixed;z-index:2147483645;left:0;top:0;max-width:min(240px,calc(100vw - 16px));background:#fff;color:#1E1B3A;font:800 13.5px/1.3 "Nunito","Segoe UI",system-ui,sans-serif;padding:8px 12px;border-radius:14px;box-shadow:0 8px 20px rgba(20,10,60,.25);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .25s,transform .25s;pointer-events:none}' +
+    '#gs-say.on{opacity:1;transform:none}#gs-say::after{content:"";position:absolute;left:var(--ax,50%);width:10px;height:10px;background:#fff;transform:translateX(-50%) rotate(45deg);bottom:-4px}#gs-say.below::after{bottom:auto;top:-4px}' +
+    '.gs-ghost{position:fixed;z-index:2147483644;pointer-events:none;margin:0}.gs-ghost svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 22px rgba(30,10,80,.35));transform:scale(1.1) rotate(var(--tilt,0deg));transition:transform .1s}' +
+    '.gs-ghost.back{transition:left .6s cubic-bezier(.3,1.6,.5,1),top .6s cubic-bezier(.3,1.6,.5,1)}.bub.lifted svg{visibility:hidden}' +
     '.bub-float{position:fixed!important;right:18px;bottom:18px;width:62px!important;height:62px!important;z-index:60;transition:opacity .3s,transform .3s}' +
     'body:has(#gs-tt) .bub-float{right:78px}.bub-float.away{opacity:0;transform:translateY(30px) scale(.6);pointer-events:none}' +
     '.bub{touch-action:none;user-select:none;-webkit-user-select:none}.bub svg{transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .25s}' +
@@ -93,13 +97,22 @@
   function visible(b) { var r = b.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && !b.classList.contains('away'); }
   function main() { var v = all().filter(visible); return v.filter(function (b) { return !b.classList.contains('bub-float'); })[0] || v[0]; }
   var tids = new WeakMap();
-  function say(t, mood, b) {
-    b = b || main(); if (!b) return; var s = b.querySelector('.say'); if (!s) return;
-    var r = b.getBoundingClientRect(); b.classList.toggle('say-r', r.left < 200);
-    s.textContent = t; s.classList.add('on'); b.classList.remove('yay', 'sad'); void b.offsetWidth;
-    if (mood && !reduce) b.classList.add(mood);
-    clearTimeout(tids.get(b)); tids.set(b, setTimeout(function () { s.classList.remove('on'); b.classList.remove('yay', 'sad'); }, 2400));
+  var sayEl, sayT;
+  function place(b) {
+    if (!sayEl || !b) return; var r = (b._ghost || b).getBoundingClientRect(), w = sayEl.offsetWidth, h = sayEl.offsetHeight, m = 8;
+    var cx = r.left + r.width / 2, left = Math.max(m, Math.min(innerWidth - w - m, cx - w / 2)), below = r.top - h - 12 < m;
+    var top = below ? r.bottom + 12 : r.top - h - 12; top = Math.max(m, Math.min(innerHeight - h - m, top));
+    sayEl.style.left = left + 'px'; sayEl.style.top = top + 'px'; sayEl.classList.toggle('below', below);
+    sayEl.style.setProperty('--ax', Math.max(14, Math.min(w - 14, cx - left)) + 'px');
   }
+  function say(t, mood, b) {
+    b = b || main(); if (!b) return; if (!t) return;
+    if (!sayEl) { sayEl = document.createElement('div'); sayEl.id = 'gs-say'; sayEl.setAttribute('aria-live', 'polite'); document.body.appendChild(sayEl); }
+    sayEl.textContent = t; sayEl._for = b; place(b); sayEl.classList.add('on'); b.classList.remove('yay', 'sad'); void b.offsetWidth;
+    if (mood && !reduce) b.classList.add(mood);
+    clearTimeout(sayT); sayT = setTimeout(function () { sayEl.classList.remove('on'); b.classList.remove('yay', 'sad'); }, 2400);
+  }
+  addEventListener('scroll', function () { if (sayEl && sayEl.classList.contains('on')) place(sayEl._for); }, { passive: true });
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   var HI = ["Hi! I'm Bubbles 👋", "You've got this!", 'One chapter at a time 🫧', 'Small steps, big grades!', 'Take a break if you need one'];
   var FUN = ['Did you drink water today? 💧', "I'm 100% bubble 🫧", 'Drag me around!', 'Tap me 5 times… if you dare'];
@@ -157,13 +170,20 @@
     document.addEventListener('pointerdown', function (e) {
       var b = e.target.closest && e.target.closest('.bub'); if (!b || e.button) return;
       var x0 = e.clientX, y0 = e.clientY, on = false, lx = x0;
+      var ghost, gr;
       function mv(ev) { var dx = ev.clientX - x0, dy = ev.clientY - y0;
-        if (!on && Math.hypot(dx, dy) > 6) { on = true; b.classList.add('drag'); b.style.transition = 'none'; try { b.setPointerCapture(e.pointerId); } catch (x) {} say(pick(['Whoa!', 'Where are we going?', 'Wheee!']), null, b); }
-        if (on) { b.style.translate = dx + 'px ' + dy + 'px'; b.style.setProperty('--tilt', Math.max(-25, Math.min(25, (ev.clientX - lx) * 2)) + 'deg'); lx = ev.clientX; } }
+        if (!on && Math.hypot(dx, dy) > 6) { on = true; gr = b.getBoundingClientRect();
+          ghost = document.createElement('div'); ghost.className = 'gs-ghost'; ghost.style.cssText = 'left:' + gr.left + 'px;top:' + gr.top + 'px;width:' + gr.width + 'px;height:' + gr.height + 'px';
+          var sv = b.querySelector('svg'); if (sv) ghost.appendChild(sv.cloneNode(true)); document.body.appendChild(ghost); b._ghost = ghost; b.classList.add('lifted', 'drag');
+          say(pick(['Whoa!', 'Where are we going?', 'Wheee!']), null, b); }
+        if (on) { ghost.style.left = (gr.left + dx) + 'px'; ghost.style.top = (gr.top + dy) + 'px'; ghost.style.setProperty('--tilt', Math.max(-25, Math.min(25, (ev.clientX - lx) * 2)) + 'deg'); lx = ev.clientX; place(b); } }
       function up() { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
         if (!on) return; dragged = true; setTimeout(function () { dragged = false; }, 50);
-        b.classList.remove('drag'); b.style.transition = 'translate .7s cubic-bezier(.3,1.7,.5,1)'; b.style.translate = '0px 0px';
-        setTimeout(function () { b.style.transition = ''; b.style.translate = ''; }, 750); say(pick(['Boing! 🫧', 'Home sweet home', 'Again! Again!']), 'yay', b); }
+        var g = ghost, home = b.getBoundingClientRect(); b.classList.remove('drag');
+        g.classList.add('back'); g.style.setProperty('--tilt', '0deg'); g.style.left = home.left + 'px'; g.style.top = home.top + 'px';
+        say(pick(['Boing! 🫧', 'Home sweet home', 'Again! Again!']), 'yay', b);
+        var t = setInterval(function () { place(b); }, 40);
+        setTimeout(function () { clearInterval(t); g.remove(); b._ghost = null; b.classList.remove('lifted'); }, 650); }
       addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     });
     // hold the pointer over it = it gets tickled
