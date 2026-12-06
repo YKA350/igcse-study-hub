@@ -197,11 +197,6 @@ footer nav{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap;margi
 @keyframes bob{50%{transform:translateY(-6px)}}@keyframes jump{40%{transform:translateY(-26px) scale(1.06)}}
 @keyframes wob{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 @media (max-width:860px){.hero .quiz{margin-top:48px}.bub{width:76px;height:76px;top:-58px}.bub .say{right:70px}}
-/* cursor ring */
-.cring{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--ink);border-radius:50%;pointer-events:none;z-index:99;opacity:0;transition:width .25s,height .25s,margin .25s,background .25s,opacity .3s,border-color .25s;mix-blend-mode:normal}
-.cring::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--ink)}
-.cring.on{opacity:.75}.cring.big{width:64px;height:64px;margin:-32px 0 0 -32px;background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:var(--accent)}
-.cring.big::after{opacity:0}.cring.hero-in{border-color:#fff}.cring.hero-in::after{background:#fff}
 /* marquee */
 .marq{overflow:hidden;margin:26px 0 0;border-block:1px solid var(--line);padding:14px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .marq .tr{display:flex;width:max-content;animation:marq 38s linear infinite}.marq:hover .tr{animation-play-state:paused}
@@ -365,12 +360,7 @@ if(bub){var pups=bub.querySelectorAll('.pup'),say=bub.querySelector('.say'),tid;
   document.addEventListener('gs-ans',function(e){var a=e.detail?good:bad;talk(a[Math.floor(Math.random()*a.length)],e.detail?'yay':'sad');});
 }
 // cursor ring (mouse only)
-if(fine&&!reduce){var c=document.createElement('div');c.className='cring';c.setAttribute('aria-hidden','true');document.body.appendChild(c);
-  var tx=-99,ty=-99,x=-99,y=-99,hero=document.querySelector('.hero');
-  addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;c.classList.add('on');
-    var t=e.target.closest&&e.target.closest('a,button,.bub');c.classList.toggle('big',!!t);c.classList.toggle('hero-in',!!(hero&&hero.contains(e.target)&&!e.target.closest('.quiz')));},{passive:true});
-  document.addEventListener('pointerleave',function(){c.classList.remove('on');});
-  (function loop(){x+=(tx-x)*.2;y+=(ty-y)*.2;c.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';requestAnimationFrame(loop);})();
+if(fine&&!reduce){var hero=document.querySelector('.hero');
   // bubbles drift away from the pointer; buttons lean towards it
   var bb=hero&&hero.querySelector('.bubbles');
   if(hero&&bb)hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width-.5,my=(e.clientY-r.top)/r.height-.5;bb.style.transform='translate('+(-mx*30).toFixed(1)+'px,'+(-my*30).toFixed(1)+'px)';});
