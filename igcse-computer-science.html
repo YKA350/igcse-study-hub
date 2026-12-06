@@ -265,9 +265,9 @@ document.querySelectorAll('.quiz[data-pool]').forEach(function(box){
     var nx=document.createElement('button');nx.className='btn sm';nx.type='button';nx.textContent=i<round.length-1?'Next question →':'See my score';
     nx.addEventListener('click',function(){i++;if(i<round.length)show();else end();});body.querySelector('.qfoot').appendChild(nx);drawDots();nx.focus({preventScroll:true});}
   function end(){i=-1;drawDots();var m=score===round.length?'Perfect score! 🎉':score>=round.length/2?'Nice work! 💪':'Good start. Practice makes perfect! 🌱';
-    body.innerHTML='<div class="qend"><div class="big">'+score+'/'+round.length+'</div><p><b style="color:var(--ink)">'+m+'</b><br>There are '+(box.dataset.total||'hundreds of')+' more questions waiting, with a new mix every round.</p>'+
-      '<div class="qfoot" style="justify-content:center"><button class="btn ghost sm" type="button">↻ Try another 4</button><a class="btn sm" href="'+start+'">Start free →</a></div></div>';
-    body.querySelector('button').addEventListener('click',newRound);}
+    body.innerHTML='<div class="qend"><div class="big">'+score+'/'+round.length+'</div><p><b style="color:var(--ink)">'+m+'</b><br>There are '+(box.dataset.total||'hundreds of')+' more questions waiting inside.</p>'+
+      '<div class="qfoot" style="justify-content:center"><a class="btn sm" href="'+start+'">Start free →</a></div></div>';
+  }
   newRound();
 });
 })();
