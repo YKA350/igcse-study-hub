@@ -35,12 +35,22 @@
     '@keyframes gsbreathe{50%{transform:scale(1.04,.96)}}@keyframes gszz{0%{transform:translate(0,4px);opacity:0}40%{opacity:1}100%{transform:translate(8px,-14px);opacity:0}}' +
     '@keyframes gsform{0%{transform:scale(0)}100%{transform:scale(1)}}@keyframes gsspin{to{transform:rotate(360deg)}}' +
     '@keyframes gsbob{50%{transform:translateY(-6px)}}@keyframes gsjump{40%{transform:translateY(-24px) scale(1.06)}}@keyframes gswob{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}' +
-    '@media (prefers-reduced-motion:reduce){.bub,.bub.yay,.bub.sad{animation:none}}@media print{.bub{display:none!important}}';
+    '.bub .arm{transform-box:fill-box;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.bub .arm.l{transform-origin:100% 30%}.bub .arm.r{transform-origin:0% 30%}' +
+    '.bub.yay .arm.l,.bub.wow .arm.l{transform:rotate(55deg)}.bub.yay .arm.r,.bub.wow .arm.r{transform:rotate(-55deg)}.bub.sad .arm.l{transform:rotate(-14deg)}.bub.sad .arm.r{transform:rotate(14deg)}' +
+    '.bub.wave .arm.r{animation:gswave .55s ease-in-out 4}.bub.think .arm.r{transform:rotate(-70deg) translate(2px,-6px)}' +
+    '.bub .brow,.bub .star,.bub .sweat{display:none}.bub.sad .brow.w,.bub.think .brow.t{display:block}.bub.sad .sweat{display:block;animation:gssweat 1.4s ease-in 1}' +
+    '.bub.wow .star{display:block;animation:gstwinkle .6s ease-in-out infinite alternate}.bub.wow .eyes,.bub.wow .hap{display:none}.bub.think .pup{transform:translate(-3px,-3px)}' +
+    '.bub.jelly svg{animation:gsjelly .75s cubic-bezier(.3,1.4,.5,1)}' +
+    '@keyframes gsjelly{0%{transform:scale(1)}18%{transform:scale(1.16,.82)}38%{transform:scale(.88,1.14)}58%{transform:scale(1.07,.95)}78%{transform:scale(.97,1.03)}100%{transform:scale(1)}}' +
+    '@keyframes gswave{50%{transform:rotate(-65deg)}}@keyframes gssweat{0%{opacity:0;transform:translateY(-4px)}30%{opacity:1}100%{opacity:.9;transform:translateY(5px)}}@keyframes gstwinkle{to{transform:scale(1.2);opacity:.85}}' +
+    '@media (prefers-reduced-motion:reduce){.bub,.bub.yay,.bub.sad{animation:none}.bub.jelly svg,.bub.wave .arm.r,.bub.wow .star{animation:none}}@media print{.bub{display:none!important}}';
   function svg() {
     var id = 'gsbg' + (n++);
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="' + id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/>' +
-      '<stop offset=".45" stop-color="#C9BCFF"/><stop offset="1" stop-color="#7B61E8"/></radialGradient></defs>' +
+      '<stop offset=".45" stop-color="#C9BCFF"/><stop offset="1" stop-color="#7B61E8"/></radialGradient><radialGradient id="' + id + 'd" cx="50%" cy="38%" r="62%"><stop offset=".72" stop-color="#4B2FC4" stop-opacity="0"/><stop offset="1" stop-color="#4B2FC4" stop-opacity=".28"/></radialGradient></defs>' +
+      '<ellipse class="arm l" cx="8" cy="66" rx="7" ry="11" fill="#9D88F2" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><ellipse class="arm r" cx="92" cy="66" rx="7" ry="11" fill="#9D88F2" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>' +
       '<circle cx="50" cy="52" r="44" fill="url(#' + id + ')" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>' +
+      '<circle cx="50" cy="52" r="44" fill="url(#' + id + 'd)"/><path d="M24 76Q50 98 76 76" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/>' +
       '<ellipse cx="32" cy="28" rx="11" ry="6" fill="#fff" opacity=".85" transform="rotate(-30 32 28)"/><circle cx="76" cy="70" r="3" fill="#fff" opacity=".7"/>' +
       '<g class="eyes"><circle cx="38" cy="50" r="10" fill="#fff"/><circle cx="62" cy="50" r="10" fill="#fff"/>' +
       '<g class="pup"><circle cx="38" cy="51" r="5" fill="#1E1B3A"/><circle cx="36.5" cy="49" r="1.6" fill="#fff"/></g>' +
@@ -48,6 +58,9 @@
       '<rect class="lid" x="27" y="39" width="22" height="22" rx="11" fill="#9D88F2" style="transform-box:fill-box"/>' +
       '<rect class="lid" x="51" y="39" width="22" height="22" rx="11" fill="#9D88F2" style="transform-box:fill-box"/></g>' +
       '<g class="hap" fill="none" stroke="#1E1B3A" stroke-width="3.5" stroke-linecap="round"><path d="M30 53q8-10 16 0"/><path d="M54 53q8-10 16 0"/></g>' +
+      '<g class="brow w" fill="none" stroke="#1E1B3A" stroke-width="3" stroke-linecap="round"><path d="M28 37l14-4"/><path d="M72 37l-14-4"/></g><g class="brow t" fill="none" stroke="#1E1B3A" stroke-width="3" stroke-linecap="round"><path d="M28 36q10-6 18-1"/><path d="M54 35q8-3 18 2" transform="translate(0 -3)"/></g>' +
+      '<g class="star" fill="#FFD84D" stroke="#E0A800" stroke-width="1.4" stroke-linejoin="round" style="transform-box:fill-box;transform-origin:center"><path d="M38 39l3.200 6.400 7 1-5.100 5 1.200 7-6.300-3.400-6.300 3.400 1.200-7-5.100-5 7-1z"/><path d="M62 39l3.200 6.400 7 1-5.100 5 1.200 7-6.300-3.400-6.300 3.400 1.200-7-5.100-5 7-1z"/></g>' +
+      '<path class="sweat" d="M79 32q-5 8 0 11q5-3 0-11z" fill="#8FD8FF" stroke="#4FB0E8" stroke-width="1.200"/>' +
       '<g class="blush"><circle cx="28" cy="66" r="5" fill="#FF9EC4" opacity=".7"/><circle cx="72" cy="66" r="5" fill="#FF9EC4" opacity=".7"/></g>' +
       '<path class="m-n" d="M43 68q7 6 14 0" fill="none" stroke="#1E1B3A" stroke-width="3" stroke-linecap="round"/>' +
       '<path class="m-s" d="M40 66q10 12 20 0z" fill="#1E1B3A"/><ellipse class="m-o" cx="50" cy="70" rx="4.5" ry="5.5" fill="#1E1B3A"/></svg>';
@@ -108,9 +121,9 @@
   function say(t, mood, b) {
     b = b || main(); if (!b) return; if (!t) return;
     if (!sayEl) { sayEl = document.createElement('div'); sayEl.id = 'gs-say'; sayEl.setAttribute('aria-live', 'polite'); document.body.appendChild(sayEl); }
-    sayEl.textContent = t; sayEl._for = b; place(b); sayEl.classList.add('on'); b.classList.remove('yay', 'sad'); void b.offsetWidth;
+    sayEl.textContent = t; sayEl._for = b; place(b); sayEl.classList.add('on'); b.classList.remove('yay', 'sad', 'wow', 'think'); void b.offsetWidth;
     if (mood && !reduce) b.classList.add(mood);
-    clearTimeout(sayT); sayT = setTimeout(function () { sayEl.classList.remove('on'); b.classList.remove('yay', 'sad'); }, 2400);
+    clearTimeout(sayT); sayT = setTimeout(function () { sayEl.classList.remove('on'); b.classList.remove('yay', 'sad', 'wow', 'think'); }, 2400);
   }
   addEventListener('scroll', function () { if (sayEl && sayEl.classList.contains('on')) place(sayEl._for); }, { passive: true });
   function ev(k) { try { document.dispatchEvent(new CustomEvent('gs-bub', { detail: k })); } catch (e) {} }
@@ -199,8 +212,11 @@
     ['pointermove', 'keydown', 'scroll', 'touchstart'].forEach(function (t) { addEventListener(t, active, { passive: true }); }); active();
     // little comments on the theme switch
     addEventListener('gs-theme', function () { var d = window.gsTheme && gsTheme.get() === 'dark'; say(d ? 'Lights off 🌙' : 'Lights on ☀️', 'yay'); });
+    document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.bub'); if (!b || reduce) return; b.classList.remove('jelly'); void b.offsetWidth; b.classList.add('jelly'); setTimeout(function () { b.classList.remove('jelly'); }, 800); });
+    document.addEventListener('gs-mood', function (e) { var d = e.detail || {}, b = main(); if (!b) return; say(d.say, d.mood, b); if (d.mood === 'wow') puff(b, 9, 36, true); });
+    setTimeout(function () { var b = main(); if (b && !reduce && !b.classList.contains('sleep')) { b.classList.add('wave'); setTimeout(function () { b.classList.remove('wave'); }, 2400); } }, 1400);
     document.addEventListener('gs-ans', function (e) { var b = main(); say(pick(e.detail ? GOOD : BAD), e.detail ? 'yay' : 'sad', b); if (e.detail && b) puff(b, 7, 30); });
   }
-  window.gsMascot = { outfit: outfit, say: say, mount: mountAll, shy: function (on) { all().forEach(function (b) { b.classList.toggle('shy', !!on); }); } };
+  window.gsMascot = { outfit: outfit, say: say, mood: function (m, t) { document.dispatchEvent(new CustomEvent('gs-mood', { detail: { mood: m, say: t } })); }, mount: mountAll, shy: function (on) { all().forEach(function (b) { b.classList.toggle('shy', !!on); }); } };
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
 })();

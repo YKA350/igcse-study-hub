@@ -1244,6 +1244,7 @@ function finish() {
   const tot = QZ.items.length, pct = Math.round(QZ.score / tot * 100);
   if (QZ.n) { const key = `${QZ.s}-${QZ.n}`; const old = bestOf(QZ.s, QZ.n); if (!old || QZ.score / tot > old.s / old.t) { BEST[key] = {s: QZ.score, t: tot}; save("sciQuizBest", BEST); } }
   const msg = pct === 100 ? "Perfect score! 🎉" : pct >= 80 ? "Great work! 🌟" : pct >= 50 ? "Good effort — nearly there 💪" : "Keep revising — you've got this 📚";
+  if (pct >= 90) setTimeout(() => { try { window.gsMascot && gsMascot.mood("wow", pct === 100 ? "Perfect! 🎉" : "Brilliant score!"); } catch (e) {} }, 900);
   const again = QZ.weak ? "#weak" : QZ.n ? `#${QZ.s}-quiz-${QZ.n}` : `#${QZ.s}-quiz`;
   $("#quiz").innerHTML = `<div class="result"><div class="ring" style="--p:${pct}" data-p="${pct}" data-a="${QZ.score}" data-t="${tot}"><div class="num">${QZ.score}/${tot}</div></div><h3>${msg}</h3>
       ${QZ.bestStreak >= 2 ? `<span class="streak">🔥 Best streak this round: ${QZ.bestStreak} in a row</span>` : ""}
@@ -1373,6 +1374,7 @@ function award(id, silent) {
   const e = earned(); if (e[id]) return; const b = BADGES.find(x => x[0] === id); if (!b) return;
   e[id] = new Date().toISOString().slice(0, 10); save(acctKey("gsBadges:"), e);
   if (silent) return;
+  try { window.gsMascot && gsMascot.mood("wow", "New badge! " + b[1]); } catch (e) {}
   setTimeout(() => { toast(`${b[1]} New badge: ${b[2]}!`); confetti(innerWidth / 2, innerHeight * .4, 80, .9); bsay(`Badge! ${b[2]} ${b[1]}`, "yay"); awardQ = Math.max(0, awardQ - 1); }, 400 + awardQ * 3400);
   awardQ++;
 }
