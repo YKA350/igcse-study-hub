@@ -1453,6 +1453,13 @@ async function loadBank(s) {
 }
 function cqGroups(s, bank) {
   const d = DATA[s], out = [];
+  if (bank && bank._t) {
+    d.ch.forEach(c => {
+      const rows = Object.keys(bank._t).filter(k => k.split(".")[0] === String(c.n) && bank[k] && bank[k].length).sort((a, b) => a.split(".")[1] - b.split(".")[1]).map(k => ({id: k, label: k, t: bank._t[k], n: bank[k].length, bank: true}));
+      if (rows.length) out.push({c, rows});
+    });
+    return out;
+  }
   d.ch.forEach(c => {
     const codes = (d.specmap && d.specmap[c.n]) || [], map = new Map();
     codes.forEach(code => { const g = grpOf(code), t = (d.spec.find(x => x[0] === code) || [])[1] || ""; if (!map.has(g)) map.set(g, []); map.get(g).push(t); });
