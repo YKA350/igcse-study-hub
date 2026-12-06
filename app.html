@@ -1517,21 +1517,24 @@ async function drawShare() {
   const l1 = QZ.weak ? "Weak spots quiz" : `${DATA[QZ.s].icon} ${DATA[QZ.s].name}`, l2 = QZ.weak ? "" : c ? `Ch ${c.n} · ${c.title}` : "Mixed quiz";
   g.fillStyle = "#fff"; g.font = `900 64px ${F}`; g.fillText(l1, W / 2, 835);
   if (l2) { g.font = `800 44px ${F}`; g.fillStyle = "rgba(255,255,255,.9)"; let t = l2; while (t.length > 3 && g.measureText(t).width > 900) t = t.slice(0, -2); if (t !== l2) t = t.trim() + "…"; g.fillText(t, W / 2, 900); }
-  g.font = `800 40px ${F}`; g.fillStyle = "rgba(255,255,255,.85)"; g.fillText("studygcse.vercel.app", W / 2, 1010);
+  g.font = `900 46px ${F}`; g.fillStyle = "#fff"; g.fillText("GCSE Study", W / 2, 985); g.font = `800 34px ${F}`; g.fillStyle = "rgba(255,255,255,.8)"; g.fillText("studygcse.vercel.app", W / 2, 1036);
   return cv;
 }
 async function shareScore() {
   prog(p => { p.shared = 1; }); checkBadges();
   const btn = $("#shareBtn"); if (btn) btn.disabled = true;
   try {
-    const cv = await drawShare(), blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    const cv = await drawShare(), blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.92));
     if (!blob) { toast("Couldn't make the picture"); return; }
-    const file = new File([blob], "my-score.png", {type: "image/png"});
-    if (navigator.share && navigator.canShare && navigator.canShare({files: [file]})) {
-      try { await navigator.share({files: [file], title: "My score", text: `I got ${QZ.score}/${QZ.items.length} on GCSE Study!`}); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    const nm = "GCSE-Study-score-" + (QZ.s || "quiz") + ".jpg", file = new File([blob], nm, {type: "image/jpeg"});
+    const txt = `I got ${QZ.score}/${QZ.items.length} on ${DATA[QZ.s] ? DATA[QZ.s].name : "a quiz"} on GCSE Study! Try it free: https://studygcse.vercel.app`;
+    const phone = matchMedia("(pointer: coarse)").matches;
+    if (phone && navigator.share && navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file], title: "My score on GCSE Study", text: txt}); return; } catch (e) { if (e && e.name === "AbortError") return; }
     }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-score.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast("Picture saved. Share it with friends!");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    let copied = false; try { await navigator.clipboard.writeText(txt); copied = true; } catch (e) {}
+    toast(copied ? "Picture saved and message copied. Paste it to your friends!" : "Picture saved. Share it with friends!");
   } catch (e) { toast("Sharing didn't work here."); } finally { if (btn) btn.disabled = false; }
 }
 document.addEventListener("click", e => { if (e.target.closest("#shareBtn")) shareScore(); });
