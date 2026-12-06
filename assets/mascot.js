@@ -113,6 +113,7 @@
     clearTimeout(sayT); sayT = setTimeout(function () { sayEl.classList.remove('on'); b.classList.remove('yay', 'sad'); }, 2400);
   }
   addEventListener('scroll', function () { if (sayEl && sayEl.classList.contains('on')) place(sayEl._for); }, { passive: true });
+  function ev(k) { try { document.dispatchEvent(new CustomEvent('gs-bub', { detail: k })); } catch (e) {} }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   var HI = ["Hi! I'm Bubbles 👋", "You've got this!", 'One chapter at a time 🫧', 'Small steps, big grades!', 'Take a break if you need one'];
   var FUN = ['Did you drink water today? 💧', "I'm 100% bubble 🫧", 'Drag me around!', 'Tap me 5 times… if you dare'];
@@ -157,10 +158,10 @@
     function act(b) {
       var now = Date.now(); taps = taps.filter(function (t) { return now - t < 1600; }); taps.push(now);
       if (b.classList.contains('sleep')) { wake(b); return; }
-      if (taps.length >= 5) { taps = []; b.classList.add('popped'); puff(b, 12, 40, true);
+      if (taps.length >= 5) { taps = []; ev('pop'); b.classList.add('popped'); puff(b, 12, 40, true);
         setTimeout(function () { b.classList.remove('popped'); b.classList.add('reform'); say(pick(["I'm back! 🫧", 'Pop! …and I\'m back', "You can't get rid of me 😄"]), 'yay', b);
           setTimeout(function () { b.classList.remove('reform'); }, 800); }, 1200); return; }
-      if (taps.length === 2 && now - taps[0] < 380 && !reduce) { b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); setTimeout(function () { b.classList.remove('spin'); }, 850); say(pick(['Wheee! 🌀', 'Spin!', "I'm dizzy 😵‍💫"]), null, b); return; }
+      if (taps.length === 2 && now - taps[0] < 380 && !reduce) { ev('spin'); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); setTimeout(function () { b.classList.remove('spin'); }, 850); say(pick(['Wheee! 🌀', 'Spin!', "I'm dizzy 😵‍💫"]), null, b); return; }
       if (taps.length === 3) { say('Careful, I might pop! 🫧', 'sad', b); return; }
       var own = (b.getAttribute('data-hi') || '').split('|').filter(Boolean); say(pick(own.length && Math.random() < .6 ? own : HI.concat(FUN)), 'yay', b);
     }
@@ -178,7 +179,7 @@
           say(pick(['Whoa!', 'Where are we going?', 'Wheee!']), null, b); }
         if (on) { ghost.style.left = (gr.left + dx) + 'px'; ghost.style.top = (gr.top + dy) + 'px'; ghost.style.setProperty('--tilt', Math.max(-25, Math.min(25, (ev.clientX - lx) * 2)) + 'deg'); lx = ev.clientX; place(b); } }
       function up() { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-        if (!on) return; dragged = true; setTimeout(function () { dragged = false; }, 50);
+        if (!on) return; ev('drag'); dragged = true; setTimeout(function () { dragged = false; }, 50);
         var g = ghost, home = b.getBoundingClientRect(); b.classList.remove('drag');
         g.classList.add('back'); g.style.setProperty('--tilt', '0deg'); g.style.left = home.left + 'px'; g.style.top = home.top + 'px';
         say(pick(['Boing! 🫧', 'Home sweet home', 'Again! Again!']), 'yay', b);
@@ -189,11 +190,11 @@
     // hold the pointer over it = it gets tickled
     document.addEventListener('pointerover', function (e) { var b = e.target.closest && e.target.closest('.bub'); if (!b || e.pointerType !== 'mouse') return;
       clearTimeout(hoverT); hoverT = setTimeout(function () { if (b.matches(':hover') && !b.classList.contains('sleep')) { b.classList.add('pet');
-        if (Date.now() - lastPet > 8000) { lastPet = Date.now(); say(pick(['Hehe, that tickles!', '☺️', 'Aww, thanks!']), null, b); } } }, 700); });
+        if (Date.now() - lastPet > 8000) { lastPet = Date.now(); ev('tickle'); say(pick(['Hehe, that tickles!', '☺️', 'Aww, thanks!']), null, b); } } }, 700); });
     document.addEventListener('pointerout', function (e) { var b = e.target.closest && e.target.closest('.bub'); if (!b || (e.relatedTarget && b.contains(e.relatedTarget))) return; clearTimeout(hoverT); b.classList.remove('pet'); });
     // nap when nobody is around for a while
     var idleT, asleepAt = 0;
-    function wake(b) { all().forEach(function (x) { x.classList.remove('sleep'); }); if (asleepAt && Date.now() - asleepAt > 2500) say(pick(["Oh! I'm awake! 👀", "Wasn't sleeping, promise", 'Back to revising?']), 'yay', b); asleepAt = 0; }
+    function wake(b) { all().forEach(function (x) { x.classList.remove('sleep'); }); if (asleepAt && Date.now() - asleepAt > 2500) ev('wake'); if (asleepAt && Date.now() - asleepAt > 2500) say(pick(["Oh! I'm awake! 👀", "Wasn't sleeping, promise", 'Back to revising?']), 'yay', b); asleepAt = 0; }
     function active() { if (asleepAt) wake(); clearTimeout(idleT); idleT = setTimeout(function () { if (document.hidden) return; asleepAt = Date.now(); all().forEach(function (x) { x.classList.add('sleep'); }); }, 40000); }
     ['pointermove', 'keydown', 'scroll', 'touchstart'].forEach(function (t) { addEventListener(t, active, { passive: true }); }); active();
     // little comments on the theme switch

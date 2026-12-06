@@ -70,7 +70,7 @@
     setTimeout(function () { n.remove(); }, 6000);
   }
   function finish() {
-    var was = st.mode; stopLoop(); shy(false);
+    var was = st.mode; stopLoop(); shy(false); if (was === 'focus') { try { document.dispatchEvent(new CustomEvent('gs-focus-done')); } catch (e) {} }
     st.mode = was === 'focus' ? 'break' : 'focus'; st.mins = DEF[st.mode]; st.end = 0; st.left = st.mins * 60; save(); render();
     var msg = was === 'focus' ? 'Break time! 🎉' : 'Back to it!';
     beep(); note(was === 'focus' ? 'Focus session done. Break time! 🎉' : 'Break over. Back to it!'); say(msg, 'yay');

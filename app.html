@@ -400,6 +400,7 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0; 
 .weakc { --c: var(--bad); }
 .cdc { --c: var(--accent); }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-top: 4px; }
+.bgrp { font: 900 17px var(--font); margin: 22px 0 10px; } .bgrp small { font: 800 13px var(--font); color: var(--muted); margin-left: 6px; }
 .bdg { background: var(--panel); border-radius: var(--r-md); box-shadow: var(--shadow); padding: 14px 12px; text-align: center; min-width: 0; }
 .bdg .ic { font-size: 34px; line-height: 1.1; display: block; }
 .bdg b { display: block; font: 900 14px var(--font); margin-top: 6px; }
@@ -1113,7 +1114,7 @@ function answer(k) {
   if (ok) { QZ.score++; QZ.streak++; QZ.bestStreak = Math.max(QZ.bestStreak, QZ.streak); } else QZ.streak = 0;
   QZ.log.push({ok, text: it.text, answer: it.answer, pick});
   noteAnswer(it.s || QZ.s, it.ch, it.k, ok);
-  if (QZ.streak >= 10) award("row10");
+  if (QZ.streak >= 5) award("row5"); if (QZ.streak >= 10) award("row10"); if (QZ.streak >= 20) award("row20");
   const os = $("#quiz .opts"); if (os) os.classList.remove("enter");
   $("#quiz").querySelectorAll(".opt").forEach((b, j) => {
     b.disabled = true;
@@ -1147,7 +1148,7 @@ function finish() {
   if (pct === 100) setTimeout(() => { const r = $("#quiz .ring"); if (!r) return; const b = r.getBoundingClientRect(); confetti(b.left + b.width / 2, Math.max(60, b.top + b.height / 2), 120, 1); }, 650);
   renderList();
   bsay(pct === 100 ? "Perfect score! You star ⭐" : pct >= 80 ? "Brilliant work! 🌟" : pct >= 50 ? "Good going! Try again for more 💪" : "Every try helps. You'll get there! 🫧", pct >= 50 ? "yay" : "sad");
-  act("quiz"); award("first"); if (pct === 100 && tot >= 5) award("perfect");
+  if (pct === 100 && tot >= 5) prog(p => { p.perfects = (p.perfects || 0) + 1; }); if (QZ.weak) prog(p => { p.weakRuns = (p.weakRuns || 0) + 1; }); act("quiz");
 }
 
 
@@ -1179,6 +1180,7 @@ function drawEx() {
   const reveal = (pts, note) => {
     $("#exBtns") && $("#exBtns").remove(); $("#exAns").readOnly = true;
     const marked = Array.isArray(pts);
+    if (marked && pts.length >= it.m) prog(p => { p.fullm = (p.fullm || 0) + 1; });
     if (marked) { act("exam"); document.dispatchEvent(new CustomEvent("gs-ans", {detail: Math.min(it.m, pts.length) >= it.m / 2})); }
     $("#fb").innerHTML = `${note || ""}<div class="ex-ms"><h4>Mark scheme${marked ? "" : " (not marked)"}</h4>${it.ms.map((p, k) => `<label style="--k:${k}"><input type="checkbox" disabled ${marked && pts.includes(k) ? "checked" : ""}><span>${esc(p)}</span></label>`).join("")}${marked ? `<div class="ex-sc">Marks: <span class="num" data-to="${Math.min(it.m, pts.length)}">${Math.min(it.m, pts.length)}</span>/${it.m}</div>` : ""}</div>
       <div class="qnav" style="margin-top:14px"><button class="btn primary" id="exNext" type="button">${EX.i === EX.items.length - 1 ? "See my total" : "Next question →"}</button></div>`;
@@ -1239,28 +1241,59 @@ function finishEx() {
 /* ---------- streak, weak spots, badges, countdown, cards, share ---------- */
 const dayN = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const bsay = (t, mood) => { try { const b = document.querySelector("#reader:not([hidden]) .bub") || document.querySelector("#hero .bub"); if (b && window.gsMascot) gsMascot.say(t, mood || null, b); } catch (e) {} };
-const BADGES = [["first", "🥇", "First quiz", "Finish any quiz"], ["row10", "🔥", "10 in a row", "Get 10 right in a row"], ["perfect", "💯", "Perfect score", "Get every question right"],
-  ["chapter", "📗", "Chapter done", "Tick all spec points in a chapter"], ["week", "📆", "Week streak", "Study 7 days in a row"], ["q100", "🧠", "100 questions", "Answer 100 questions"], ["cards50", "🃏", "Flashcard fan", "Flip 50 flashcards"]];
+const BADGES = [
+  // [id, icon, name, how, group]
+  ["q10","✏️","Warm-up","Answer 10 questions","Quizzes"],["q50","📚","Getting going","Answer 50 questions","Quizzes"],["q100","🧠","100 questions","Answer 100 questions","Quizzes"],["q500","🚀","500 questions","Answer 500 questions","Quizzes"],["q1000","🏔️","1,000 questions","Answer 1,000 questions","Quizzes"],
+  ["first","🥇","First quiz","Finish any quiz","Quizzes"],["quiz10","🎯","Quiz fan","Finish 10 quizzes","Quizzes"],["quiz25","🎖️","Quiz regular","Finish 25 quizzes","Quizzes"],["quiz50","👑","Quiz master","Finish 50 quizzes","Quizzes"],
+  ["row5","⚡","Hot streak","Get 5 right in a row","Quizzes"],["row10","🔥","10 in a row","Get 10 right in a row","Quizzes"],["row20","🌋","Unstoppable","Get 20 right in a row","Quizzes"],
+  ["perfect","💯","Perfect score","Get every question right in a quiz","Quizzes"],["perfect5","🏆","Perfectionist","Get 5 perfect quizzes","Quizzes"],
+  ["exam1","📝","Exam rookie","Get your first exam answer marked","Exam questions"],["exam10","🧾","Exam practice","Get 10 exam answers marked","Exam questions"],["exam25","🎓","Exam pro","Get 25 exam answers marked","Exam questions"],
+  ["fullm1","⭐","Full marks","Get full marks on an exam question","Exam questions"],["fullm5","🌟","Mark hunter","Get full marks on 5 exam questions","Exam questions"],
+  ["cards1","🃏","First flip","Grade your first flashcard","Flashcards"],["cards50","🎴","Flashcard fan","Grade 50 flashcards","Flashcards"],["cards200","🦈","Card shark","Grade 200 flashcards","Flashcards"],
+  ["deck1","📇","Deck done","Finish a flashcard deck","Flashcards"],["deck5","🗂️","Deck collector","Finish 5 flashcard decks","Flashcards"],["knewall","🧐","Know-it-all","Know every card first time (5+ cards)","Flashcards"],
+  ["day3","🌱","3-day streak","Study 3 days in a row","Streaks"],["week","📆","Week streak","Study 7 days in a row","Streaks"],["day14","🌿","Fortnight","Study 14 days in a row","Streaks"],["day30","🌳","Month of study","Study 30 days in a row","Streaks"],
+  ["spec1","✅","First tick","Tick off a spec point","Spec checklist"],["spec25","☑️","25 points","Tick 25 spec points","Spec checklist"],["spec100","📈","100 points","Tick 100 spec points","Spec checklist"],["spec250","🧗","250 points","Tick 250 spec points","Spec checklist"],
+  ["chapter","📗","Chapter done","Tick all spec points in a chapter","Spec checklist"],["chapters5","📚","5 chapters done","Finish 5 chapters on the checklist","Spec checklist"],["chapters10","🏅","10 chapters done","Finish 10 chapters on the checklist","Spec checklist"],["subjdone","🎉","Subject complete","Tick every chapter of one subject","Spec checklist"],
+  ["weak1","🎯","Back to basics","Practise your weak spots","Smart revision"],["fixed1","🔧","Fixed it","Clear a weak spot (right twice)","Smart revision"],["fixed10","🛠️","Fix-it expert","Clear 10 weak spots","Smart revision"],["plan","📅","Planner","Set your exam date","Smart revision"],["focus","⏱️","Focused","Finish a 25-minute focus session","Smart revision"],
+  ["subs3","🧭","Explorer","Answer quiz questions in 3 subjects","Explore"],["subs5","🌍","Polymath","Answer quiz questions in 5 subjects","Explore"],["early","🌅","Early bird","Study before 8am","Explore"],["night","🦉","Night owl","Study after 9pm","Explore"],["weekend","🏖️","Weekend warrior","Study on a weekend","Explore"],
+  ["share","📤","Show-off","Share a quiz score","Fun"],["dark","🌙","Night mode","Switch to dark mode","Fun"],["installed","📲","App installed","Install GCSE Study as an app","Fun"],
+  ["pop","🫧","Pop!","Pop Bubbles (tap it 5 times fast)","Fun"],["drag","🤹","Bubble wrangler","Drag Bubbles around","Fun"],["spin","🌀","Spinner","Double-tap Bubbles to spin it","Fun"],["tickle","😄","Tickler","Tickle Bubbles (hover on it)","Fun"],["wake","😴","Sleepyhead","Wake Bubbles from a nap","Fun"]];
 const earned = () => load(acctKey("gsBadges:"), {});
 let awardQ = 0;
-function award(id) {
+function award(id, silent) {
   const e = earned(); if (e[id]) return; const b = BADGES.find(x => x[0] === id); if (!b) return;
   e[id] = new Date().toISOString().slice(0, 10); save(acctKey("gsBadges:"), e);
+  if (silent) return;
   setTimeout(() => { toast(`${b[1]} New badge: ${b[2]}!`); confetti(innerWidth / 2, innerHeight * .4, 80, .9); bsay(`Badge! ${b[2]} ${b[1]}`, "yay"); awardQ = Math.max(0, awardQ - 1); }, 400 + awardQ * 3400);
   awardQ++;
 }
 function prog(f) { const k = acctKey("gsProg:"), p = load(k, {}); f(p); save(k, p); return p; }
-function checkBadges() {
-  const p = load(acctKey("gsProg:"), {}), st = load(acctKey("gsStreak:"), {});
-  if ((p.ans || 0) >= 100) award("q100");
-  if ((p.cards || 0) >= 50) award("cards50");
-  if ((st.n || 0) >= 7) award("week");
-  if (MY().some(s => DATA[s].ch.some(c => { const l = DATA[s].specmap[c.n].length; return l && specDone(s, c.n) === l; }))) award("chapter");
+function checkBadges(silent) {
+  const p = load(acctKey("gsProg:"), {}), st = load(acctKey("gsStreak:"), {}), A = id => award(id, silent), my = MY();
+  [[10,"q10"],[50,"q50"],[100,"q100"],[500,"q500"],[1000,"q1000"]].forEach(([n, id]) => { if ((p.ans || 0) >= n) A(id); });
+  [[10,"quiz10"],[25,"quiz25"],[50,"quiz50"]].forEach(([n, id]) => { if ((p.quizzes || 0) >= n) A(id); });
+  if ((p.quizzes || 0) >= 1) A("first");
+  if ((p.perfects || 0) >= 1) A("perfect"); if ((p.perfects || 0) >= 5) A("perfect5");
+  [[1,"exam1"],[10,"exam10"],[25,"exam25"]].forEach(([n, id]) => { if ((p.exams || 0) >= n) A(id); });
+  if ((p.fullm || 0) >= 1) A("fullm1"); if ((p.fullm || 0) >= 5) A("fullm5");
+  [[1,"cards1"],[50,"cards50"],[200,"cards200"]].forEach(([n, id]) => { if ((p.cards || 0) >= n) A(id); });
+  if ((p.decks || 0) >= 1) A("deck1"); if ((p.decks || 0) >= 5) A("deck5"); if ((p.knewall || 0) >= 1) A("knewall");
+  [[3,"day3"],[7,"week"],[14,"day14"],[30,"day30"]].forEach(([n, id]) => { if ((st.n || 0) >= n) A(id); });
+  let ticks = 0, chs = 0, sdone = false;
+  my.forEach(s => { ticks += allDone(s); let all = DATA[s].ch.length > 0; DATA[s].ch.forEach(c => { const l = DATA[s].specmap[c.n].length; if (l && specDone(s, c.n) === l) chs++; else if (l) all = false; }); if (all && DATA[s].ch.length) sdone = true; });
+  [[1,"spec1"],[25,"spec25"],[100,"spec100"],[250,"spec250"]].forEach(([n, id]) => { if (ticks >= n) A(id); });
+  if (chs >= 1) A("chapter"); if (chs >= 5) A("chapters5"); if (chs >= 10) A("chapters10"); if (sdone) A("subjdone");
+  if ((p.weakRuns || 0) >= 1) A("weak1"); if ((p.fixed || 0) >= 1) A("fixed1"); if ((p.fixed || 0) >= 10) A("fixed10");
+  if (p.plan) A("plan"); if (p.focus) A("focus"); if (p.shared) A("share"); if (p.dark) A("dark");
+  const ns = Object.keys(p.subs || {}).length; if (ns >= 3) A("subs3"); if (ns >= 5) A("subs5");
+  ["early","night","weekend","pop","drag","spin","tickle","wake","installed"].forEach(id => { if (p[id]) A(id); });
 }
 function act(kind) {
   const k = acctKey("gsStreak:"), st = load(k, {last: 0, n: 0}), d = dayN();
   if (st.last !== d) { st.n = st.last === d - 1 ? st.n + 1 : 1; st.last = d; save(k, st); }
-  if (kind === "ans") prog(p => { p.ans = (p.ans || 0) + 1; }); else if (kind === "card") prog(p => { p.cards = (p.cards || 0) + 1; });
+  const hr = new Date().getHours(), dow = new Date().getDay();
+  prog(p => { if (kind === "ans") p.ans = (p.ans || 0) + 1; else if (kind === "card") p.cards = (p.cards || 0) + 1; else if (kind === "quiz") p.quizzes = (p.quizzes || 0) + 1; else if (kind === "exam") p.exams = (p.exams || 0) + 1;
+    if (hr >= 4 && hr < 8) p.early = 1; if (hr >= 21 || hr < 4) p.night = 1; if (dow === 0 || dow === 6) p.weekend = 1; });
   checkBadges();
 }
 function streakNow() { const st = load(acctKey("gsStreak:"), null), d = dayN(); return st && (st.last === d || st.last === d - 1) ? st.n || 0 : 0; }
@@ -1273,10 +1306,11 @@ function dailyHello() {
 /* weak spots: {"s|ch|k": rightSinceLastWrong}; leaves the list after 2 right answers */
 const wkKey = (s, c, k) => s + "|" + c + "|" + k;
 function noteAnswer(s, c, k, ok) {
+  prog(p => { p.subs = p.subs || {}; p.subs[s] = 1; });
   act("ans");
   if (k == null || !DATA[s]) return;
   const kk = acctKey("gsWeak:"), w = load(kk, {}), id = wkKey(s, c, k);
-  if (!ok) w[id] = 0; else if (id in w) { w[id]++; if (w[id] >= 2) delete w[id]; }
+  if (!ok) w[id] = 0; else if (id in w) { w[id]++; if (w[id] >= 2) { delete w[id]; prog(p => { p.fixed = (p.fixed || 0) + 1; }); checkBadges(); } }
   save(kk, w);
 }
 function weakList() {
@@ -1339,13 +1373,14 @@ document.addEventListener("click", e => {
     const v = ($("#exDate") || {}).value;
     if (!v) { toast("Pick a date first"); return; }
     save(acctKey("gsExamDate:"), v); if (examLeft() < 0) { toast("That date has passed. Pick a future one."); try { localStorage.removeItem(acctKey("gsExamDate:")); } catch (x) {} return; }
-    renderList(); toast("Saved. You've got this! 💪");
+    prog(p => { p.plan = 1; }); checkBadges(); renderList(); toast("Saved. You've got this! 💪");
   }
 });
 function badgesHtml() {
-  const e = earned(), n = BADGES.filter(b => e[b[0]]).length;
-  return `<div class="sline"><span>02</span><i></i><span>${n} of ${BADGES.length} earned</span></div><h2 class="sec-title big">Your <span class="serif">badges</span></h2>
-    <div class="badges">${BADGES.map(b => `<div class="bdg ${e[b[0]] ? "got" : "locked"}"><span class="ic" aria-hidden="true">${b[1]}</span><b>${b[2]}</b><span class="how">${e[b[0]] ? "Earned " + e[b[0]] : b[3]}</span></div>`).join("")}</div>`;
+  const e = earned(), n = BADGES.filter(b => e[b[0]]).length, groups = [...new Set(BADGES.map(b => b[4]))];
+  const one = b => `<div class="bdg ${e[b[0]] ? "got" : "locked"}"><span class="ic" aria-hidden="true">${b[1]}</span><b>${b[2]}</b><span class="how">${e[b[0]] ? "Earned " + e[b[0]] : b[3]}</span></div>`;
+  return `<div class="sline"><span>02</span><i></i><span>${n} of ${BADGES.length} earned</span></div><h2 class="sec-title big">Your <span class="serif">achievements</span></h2>
+    ${groups.map(g => { const l = BADGES.filter(b => b[4] === g); return `<h3 class="bgrp">${g} <small>${l.filter(b => e[b[0]]).length}/${l.length}</small></h3><div class="badges">${l.map(one).join("")}</div>`; }).join("")}`;
 }
 
 /* flashcards (Leitner boxes 1-3, saved per account) */
@@ -1391,7 +1426,7 @@ function endCards() {
     <p class="status" style="padding:0">${first === total ? "Every card, first go! 🌟" : "The tricky ones will show up first next time."}</p></div>
     <div class="qnav" style="justify-content:center"><button class="btn primary" id="againBtn" type="button">↻ Go again</button><a class="btn" href="#${s}-quiz-${n}">⚡ Quiz</a><a class="btn" href="#${s}">Back to ${DATA[s].name}</a></div>`;
   $("#againBtn").onclick = () => openCards(s, n);
-  CD = null;
+  CD = null; prog(p => { p.decks = (p.decks || 0) + 1; if (first === total && total >= 5) p.knewall = (p.knewall || 0) + 1; }); checkBadges();
   bsay(first === total ? "Flawless! ⭐" : pct >= 60 ? "Nice round! 💪" : "Practice makes perfect 🫧", pct >= 60 ? "yay" : null);
   if (first === total) setTimeout(() => confetti(innerWidth / 2, innerHeight * .4, 70, .8), 300);
 }
@@ -1430,6 +1465,7 @@ async function drawShare() {
   return cv;
 }
 async function shareScore() {
+  prog(p => { p.shared = 1; }); checkBadges();
   const btn = $("#shareBtn"); if (btn) btn.disabled = true;
   try {
     const cv = await drawShare(), blob = await new Promise(r => cv.toBlob(r, "image/png"));
@@ -1474,6 +1510,11 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 route();
+addEventListener("gs-theme", () => { if (document.documentElement.getAttribute("data-theme") === "dark") { prog(p => { p.dark = 1; }); checkBadges(); } });
+addEventListener("appinstalled", () => { prog(p => { p.installed = 1; }); checkBadges(); });
+document.addEventListener("gs-focus-done", () => { prog(p => { p.focus = 1; }); checkBadges(); });
+document.addEventListener("gs-bub", e => { const k = e.detail; if (["pop", "drag", "spin", "tickle", "wake"].includes(k)) { prog(p => { p[k] = 1; }); checkBadges(); } });
+setTimeout(() => checkBadges(true), 1200);
 if (!location.hash || location.hash === "#") dailyHello();
 </script>
 </body></html>
