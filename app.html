@@ -733,7 +733,7 @@ function unitSections(s, q, withSubjectHead) {
   return {html, shown};
 }
 
-function dashHtml() {
+function dashHtml(part) {
   const my = MY(), p = load(acctKey("gsProg:"), {}), st = load(acctKey("gsStreak:"), {}), bx = load(acctKey("gsCards:"), {}), e = earned(), d0 = dayN();
   const studied = new Set(st.days || []); if (st.last && st.n) for (let i = 0; i < st.n; i++) studied.add(st.last - i);
   const dow = (new Date().getDay() + 6) % 7, mon = d0 - dow;
@@ -748,13 +748,14 @@ function dashHtml() {
       <span class="dm"><span class="dl"><span>${tot ? `<b>${ans}</b> / ${tot}` : "Exam questions only"}</span><span>${sa.n ? "avg " + Math.round(sa.ok / sa.n * 100) + "%" : tot ? "not started" : ""}</span></span><span class="dbar"><i style="--w:${ap.toFixed(1)}%"></i></span></span>
       <span class="dm"><span class="dl"><span>${cards ? `<b>${known}</b> / ${cards} confident` : "No flashcards yet"}</span><span>${cards ? cards - seen + " new" : ""}</span></span><span class="dbar"><i style="--w:${kp.toFixed(1)}%"></i><i class="lt" style="--w:${sp.toFixed(1)}%"></i></span></span></a>`;
   }).join("");
-  return `<section class="dash" aria-label="Your progress"><div class="hcard dtop"><div class="dl1"><div><h2>This week</h2><div class="sub">${days} of 7 days · ${streakNow() ? streakNow() + " day streak" : "start a streak today"}</div></div><span class="xp">⚡ ${xp.toLocaleString()} XP</span></div><div class="dweek">${week}</div></div>
-    <div class="hcard dcourses"><div class="dl1"><h2>${my.length} course${my.length > 1 ? "s" : ""}</h2><button class="btn" type="button" id="manageCourses">Manage courses</button></div>
-    <div class="dhead"><span>Subject</span><span>Questions answered</span><span>Flashcards</span></div>${rows}</div></section>`;
+  const weekCard = `<div class="hcard dtop"><div class="dl1"><div><h2>This week</h2><div class="sub">${days} of 7 days · ${streakNow() ? streakNow() + " day streak" : "start a streak today"}</div></div><span class="xp">⚡ ${xp.toLocaleString()} XP</span></div><div class="dweek">${week}</div></div>`;
+  const coursesCard = `<div class="hcard dcourses"><div class="dl1"><h2>${my.length} course${my.length > 1 ? "s" : ""}</h2><button class="btn" type="button" id="manageCourses">Manage courses</button></div>
+    <div class="dhead"><span>Subject</span><span>Questions answered</span><span>Flashcards</span></div>${rows}</div>`;
+  return part === "top" ? `<section class="dash">${weekCard}</section>` : `<section class="dash">${coursesCard}</section>`;
 }
 function homeCards() {
   const my = MY();
-  return `${dashHtml()}<div class="homegrid">${contCard()}${qotdCard(false)}</div><div class="homerow">${weakCard()}${countdownCard()}</div>
+  return `${dashHtml("top")}<div class="homegrid">${contCard()}${qotdCard(false)}</div><div class="homerow">${weakCard()}${countdownCard()}</div>${dashHtml("courses")}
     ${badgesHtml()}${reviewsHtml()}`;
 }
 function reviewsHtml() {
@@ -1389,7 +1390,7 @@ const BADGES = [
   ["fullm1","⭐","Full marks","Get full marks on an exam question","Exam questions"],["fullm5","🌟","Mark hunter","Get full marks on 5 exam questions","Exam questions"],
   ["cards1","🃏","First flip","Grade your first flashcard","Flashcards"],["cards50","🎴","Flashcard fan","Grade 50 flashcards","Flashcards"],["cards200","🦈","Card shark","Grade 200 flashcards","Flashcards"],
   ["deck1","📇","Deck done","Finish a flashcard deck","Flashcards"],["deck5","🗂️","Deck collector","Finish 5 flashcard decks","Flashcards"],["knewall","🧐","Know-it-all","Know every card first time (5+ cards)","Flashcards"],
-  ["day3","🌱","3-day streak","Study 3 days in a row","Streaks"],["week","📆","Week streak","Study 7 days in a row","Streaks"],["day14","🌿","Fortnight","Study 14 days in a row","Streaks"],["day30","🌳","Month of study","Study 30 days in a row","Streaks"],
+  ["day3","🌱","3-day streak","Study 3 days in a row","Streaks"],["week","📆","Week streak","Study 7 days in a row","Streaks"],["day14","🌿","Fortnight","Study 14 days in a row","Streaks"],["day30","🌳","Month of study","Study 30 days in a row","Streaks"],["day60","🌲","Two months","Study 60 days in a row","Streaks"],["day100","🏰","100-day streak","Study 100 days in a row","Streaks"],
   ["spec1","✅","First tick","Tick off a spec point","Spec checklist"],["spec25","☑️","25 points","Tick 25 spec points","Spec checklist"],["spec100","📈","100 points","Tick 100 spec points","Spec checklist"],["spec250","🧗","250 points","Tick 250 spec points","Spec checklist"],
   ["chapter","📗","Chapter done","Tick all spec points in a chapter","Spec checklist"],["chapters5","📚","5 chapters done","Finish 5 chapters on the checklist","Spec checklist"],["chapters10","🏅","10 chapters done","Finish 10 chapters on the checklist","Spec checklist"],["subjdone","🎉","Subject complete","Tick every chapter of one subject","Spec checklist"],
   ["weak1","🎯","Back to basics","Practise your weak spots","Smart revision"],["fixed1","🔧","Fixed it","Clear a weak spot (right twice)","Smart revision"],["fixed10","🛠️","Fix-it expert","Clear 10 weak spots","Smart revision"],["plan","📅","Planner","Set your exam date","Smart revision"],["focus","⏱️","Focused","Finish a 25-minute focus session","Smart revision"],
@@ -1417,7 +1418,7 @@ function checkBadges(silent) {
   if ((p.fullm || 0) >= 1) A("fullm1"); if ((p.fullm || 0) >= 5) A("fullm5");
   [[1,"cards1"],[50,"cards50"],[200,"cards200"]].forEach(([n, id]) => { if ((p.cards || 0) >= n) A(id); });
   if ((p.decks || 0) >= 1) A("deck1"); if ((p.decks || 0) >= 5) A("deck5"); if ((p.knewall || 0) >= 1) A("knewall");
-  [[3,"day3"],[7,"week"],[14,"day14"],[30,"day30"]].forEach(([n, id]) => { if ((st.n || 0) >= n) A(id); });
+  [[3,"day3"],[7,"week"],[14,"day14"],[30,"day30"],[60,"day60"],[100,"day100"]].forEach(([n, id]) => { if ((st.n || 0) >= n) A(id); });
   let ticks = 0, chs = 0, sdone = false;
   my.forEach(s => { ticks += allDone(s); let all = DATA[s].ch.length > 0; DATA[s].ch.forEach(c => { const l = DATA[s].specmap[c.n].length; if (l && specDone(s, c.n) === l) chs++; else if (l) all = false; }); if (all && DATA[s].ch.length) sdone = true; });
   [[1,"spec1"],[25,"spec25"],[100,"spec100"],[250,"spec250"]].forEach(([n, id]) => { if (ticks >= n) A(id); });
