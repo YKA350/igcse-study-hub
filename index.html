@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script src="/assets/theme.js"></script><script>document.documentElement.classList.add("no-js")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head><script src="/assets/theme.js"></script><script src="/assets/mascot.js" defer></script><script>document.documentElement.classList.add("no-js")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GCSE Study – Free IGCSE Revision Notes, Slides, Quizzes &amp; Videos (Edexcel 9-1)</title>
 <meta name="description" content="Free Edexcel International GCSE (IGCSE) revision: notes, slides, quizzes, exam-style questions and videos for Biology, Chemistry, Physics, Maths, Human Biology, Computer Science and Geography.">
 <link rel="canonical" href="https://studygcse.vercel.app/">
@@ -185,18 +185,10 @@ footer nav{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap;margi
 .js .sline.rv:not(.in) i{transform:scaleX(0)}
 .sec h2.mega{font:900 clamp(34px,5.6vw,68px)/.98 var(--font);letter-spacing:-1.5px;text-transform:uppercase;margin:0 0 26px}
 .sec h2.mega .serif{display:block;color:var(--accent);font-size:.9em;line-height:1.1}
-/* mascot */
+/* mascot placement (look and behaviour live in /assets/mascot.js) */
 .quiz{position:relative}
-.bub{position:absolute;right:26px;top:-74px;width:96px;height:96px;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:bob 4s ease-in-out infinite}
-.bub svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 18px rgba(30,10,80,.3))}
-.bub .lid{transform-origin:center;transform:scaleY(0);transition:transform .08s}.bub.blink .lid{transform:scaleY(1)}
-.bub .m-o,.bub .m-s{display:none}.bub.sad .m-n,.bub.yay .m-n{display:none}.bub.sad .m-o{display:block}.bub.yay .m-s{display:block}
-.bub.yay{animation:jump .7s cubic-bezier(.3,1.6,.5,1)}.bub.sad{animation:wob .5s ease}
-.bub .say{position:absolute;right:88px;top:4px;background:#fff;color:#1E1B3A;font:800 13.5px/1.3 var(--font);padding:8px 12px;border-radius:14px 14px 4px 14px;white-space:nowrap;box-shadow:0 8px 20px rgba(20,10,60,.2);opacity:0;transform:translateY(6px) scale(.9);transition:.25s;pointer-events:none}
-.bub .say.on{opacity:1;transform:none}
-@keyframes bob{50%{transform:translateY(-6px)}}@keyframes jump{40%{transform:translateY(-26px) scale(1.06)}}
-@keyframes wob{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
-@media (max-width:860px){.hero .quiz{margin-top:48px}.bub{width:76px;height:76px;top:-58px}.bub .say{right:70px}}
+.quiz .bub{position:absolute;right:26px;top:-74px;width:96px;height:96px;z-index:2}
+@media (max-width:860px){.hero .quiz{margin-top:48px}.quiz .bub{width:76px;height:76px;top:-58px}}
 /* marquee */
 .marq{overflow:hidden;margin:26px 0 0;border-block:1px solid var(--line);padding:14px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .marq .tr{display:flex;width:max-content;animation:marq 38s linear infinite}.marq:hover .tr{animation-play-state:paused}
@@ -257,7 +249,7 @@ footer nav{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap;margi
 <div class="stats"><div><b data-to="7">7</b><small>subjects</small></div><div><b data-to="158">158</b><small>chapters</small></div>
 <div><b data-to="1001" data-suf="+">1,001+</b><small>quiz questions</small></div><div><b data-to="1023">1,023</b><small>spec points</small></div></div>
 </div>
-<div class="quiz" id="try" data-pool="pool" data-n="4" data-total="1,001"><div class="bub" role="button" tabindex="0" aria-label="Bubbles, the GCSE Study mascot"><span class="say" aria-live="polite"></span><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="bg1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#C9BCFF"/><stop offset="1" stop-color="#7B61E8"/></radialGradient></defs><circle cx="50" cy="52" r="44" fill="url(#bg1)" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><ellipse cx="32" cy="28" rx="11" ry="6" fill="#fff" opacity=".85" transform="rotate(-30 32 28)"/><circle cx="76" cy="70" r="3" fill="#fff" opacity=".7"/><g><circle cx="38" cy="50" r="10" fill="#fff"/><circle cx="62" cy="50" r="10" fill="#fff"/><g class="pup"><circle cx="38" cy="51" r="5" fill="#1E1B3A"/><circle cx="36.5" cy="49" r="1.6" fill="#fff"/></g><g class="pup"><circle cx="62" cy="51" r="5" fill="#1E1B3A"/><circle cx="60.5" cy="49" r="1.6" fill="#fff"/></g><rect class="lid" x="27" y="39" width="22" height="22" rx="11" fill="#9D88F2" style="transform-box:fill-box"/><rect class="lid" x="51" y="39" width="22" height="22" rx="11" fill="#9D88F2" style="transform-box:fill-box"/></g><circle cx="28" cy="66" r="5" fill="#FF9EC4" opacity=".7"/><circle cx="72" cy="66" r="5" fill="#FF9EC4" opacity=".7"/><path class="m-n" d="M43 68q7 6 14 0" fill="none" stroke="#1E1B3A" stroke-width="3" stroke-linecap="round"/><path class="m-s" d="M40 66q10 12 20 0z" fill="#1E1B3A"/><ellipse class="m-o" cx="50" cy="70" rx="4.5" ry="5.5" fill="#1E1B3A"/></svg></div><div class="qhead"><h2>🎯 Try a question</h2><div class="dots" aria-hidden="true"></div></div>
+<div class="quiz" id="try" data-pool="pool" data-n="4" data-total="1,001"><div data-bub data-hi="Hi! I'm Bubbles 👋|Pick an answer!|Pop a question!|You've got this!"></div><div class="qhead"><h2>🎯 Try a question</h2><div class="dots" aria-hidden="true"></div></div>
 <div class="qbody"><noscript><p>Turn on JavaScript to try a quick quiz, or <a href="/login">start revising free</a>.</p></noscript></div></div>
 </div></section><div class="marq" aria-label="Subjects"><div class="tr"><a class="s-biology" href="/igcse-biology"><span aria-hidden="true">🧬</span>Biology</a><a class="s-chemistry" href="/igcse-chemistry"><span aria-hidden="true">⚗️</span>Chemistry</a><a class="s-physics" href="/igcse-physics"><span aria-hidden="true">⚛️</span>Physics</a><a class="s-maths" href="/igcse-maths"><span aria-hidden="true">➗</span>Maths</a><a class="s-humanbio" href="/igcse-human-biology"><span aria-hidden="true">🫀</span>Human <span class="serif">Biology</span></a><a class="s-cs" href="/igcse-computer-science"><span aria-hidden="true">💻</span>Computer <span class="serif">Science</span></a><a class="s-geography" href="/igcse-geography"><span aria-hidden="true">🌍</span>Geography</a><span aria-hidden="true" style="display:contents"><a tabindex="-1" class="s-biology" href="/igcse-biology"><span aria-hidden="true">🧬</span>Biology</a><a tabindex="-1" class="s-chemistry" href="/igcse-chemistry"><span aria-hidden="true">⚗️</span>Chemistry</a><a tabindex="-1" class="s-physics" href="/igcse-physics"><span aria-hidden="true">⚛️</span>Physics</a><a tabindex="-1" class="s-maths" href="/igcse-maths"><span aria-hidden="true">➗</span>Maths</a><a tabindex="-1" class="s-humanbio" href="/igcse-human-biology"><span aria-hidden="true">🫀</span>Human <span class="serif">Biology</span></a><a tabindex="-1" class="s-cs" href="/igcse-computer-science"><span aria-hidden="true">💻</span>Computer <span class="serif">Science</span></a><a tabindex="-1" class="s-geography" href="/igcse-geography"><span aria-hidden="true">🌍</span>Geography</a></span></div></div>
 <section class="sec" id="features"><div class="sline rv"><span>01</span><i></i><span>What you get</span></div><h2 class="mega"><span class="w"><span style="transition-delay:0.00s">Six</span></span> <span class="w"><span style="transition-delay:0.07s">ways</span></span> <span class="w"><span style="transition-delay:0.14s">to</span></span> <span class="w"><span style="transition-delay:0.21s">learn.</span></span><span class="serif"><span class="w"><span style="transition-delay:0.25s">Pick</span></span> <span class="w"><span style="transition-delay:0.32s">your</span></span> <span class="w"><span style="transition-delay:0.39s">favourite.</span></span></span></h2>
@@ -345,20 +337,6 @@ var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedi
 var megas=[].slice.call(document.querySelectorAll('.mega'));
 if('IntersectionObserver' in window){var mo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');mo.unobserve(e.target);}});},{threshold:.2});megas.forEach(function(m){mo.observe(m);});}
 else megas.forEach(function(m){m.classList.add('in');});
-// mascot: eyes follow the pointer, blinks, reacts to answers
-var bub=document.querySelector('.bub');
-if(bub){var pups=bub.querySelectorAll('.pup'),say=bub.querySelector('.say'),tid;
-  function look(x,y){var r=bub.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.45,dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,m=Math.min(4.5,d/40);
-    [].forEach.call(pups,function(p){p.setAttribute('transform','translate('+(dx/d*m).toFixed(1)+' '+(dy/d*m).toFixed(1)+')');});}
-  addEventListener('pointermove',function(e){look(e.clientX,e.clientY);},{passive:true});
-  function blink(){bub.classList.add('blink');setTimeout(function(){bub.classList.remove('blink');},140);setTimeout(blink,2500+Math.random()*3500);}
-  if(!reduce)setTimeout(blink,1800);
-  function talk(t,mood){say.textContent=t;say.classList.add('on');bub.classList.remove('yay','sad');void bub.offsetWidth;if(mood)bub.classList.add(mood);
-    clearTimeout(tid);tid=setTimeout(function(){say.classList.remove('on');bub.classList.remove('yay','sad');},2200);}
-  var good=['Nailed it!','Yes! 🎉','Big brain!','Spot on!'],bad=['So close!','Nearly!','Read the why 👇','You\'ll get the next one'],hi=['Hi! I\'m Bubbles 👋','Pick an answer!','Pop a question!','You\'ve got this!'];
-  function poke(){talk(hi[Math.floor(Math.random()*hi.length)],'yay');}bub.addEventListener('click',poke);bub.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();poke();}});
-  document.addEventListener('gs-ans',function(e){var a=e.detail?good:bad;talk(a[Math.floor(Math.random()*a.length)],e.detail?'yay':'sad');});
-}
 // cursor ring (mouse only)
 if(fine&&!reduce){var hero=document.querySelector('.hero');
   // bubbles drift away from the pointer; buttons lean towards it
