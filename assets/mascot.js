@@ -17,6 +17,19 @@
     '.bub .say.on{opacity:1;transform:none}' +
     '.bub-float{position:fixed!important;right:18px;bottom:18px;width:62px!important;height:62px!important;z-index:60;transition:opacity .3s,transform .3s}' +
     'body:has(#gs-tt) .bub-float{right:78px}.bub-float.away{opacity:0;transform:translateY(30px) scale(.6);pointer-events:none}' +
+    '.bub{touch-action:none;user-select:none;-webkit-user-select:none}.bub svg{transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .25s}' +
+    '.bub:hover svg{transform:scale(1.07) rotate(-4deg)}.bub:active svg{transform:scale(.9,1.08)}' +
+    '.bub .hap{display:none}.bub.pet .hap{display:block}.bub.pet .eyes{display:none}.bub .blush{transform-origin:50% 66%;transition:transform .3s}.bub.pet .blush{transform:scale(1.25)}' +
+    '.bub.sleep .lid{transform:scaleY(1)}.bub.sleep{animation:gsbreathe 3s ease-in-out infinite}' +
+    '.bub .zz{position:absolute;right:-4px;top:-6px;font:900 17px "Nunito",sans-serif;color:#7B61E8;text-shadow:0 0 6px #fff,0 0 2px #fff;opacity:0;pointer-events:none}' +
+    '.bub .zz i,.bub .zz b{font-style:normal;font-weight:900;display:inline-block}.bub.sleep .zz{opacity:1}.bub.sleep .zz>*,.bub.sleep .zz{animation:gszz 2.4s ease-in-out infinite}' +
+    '.bub.sleep .zz i{animation-delay:.4s;font-size:12px}.bub.sleep .zz b{animation-delay:.8s;font-size:10px}' +
+    '.bub.popped svg{transform:scale(1.5)!important;opacity:0}.bub.reform svg{animation:gsform .7s cubic-bezier(.3,1.6,.5,1)}' +
+    '.bub.drag{animation:none!important;cursor:grabbing;z-index:99}.bub.drag svg{transform:scale(1.1) rotate(var(--tilt,0deg))!important;transition:transform .1s}' +
+    '.bub.spin svg{animation:gsspin .8s cubic-bezier(.3,1.3,.5,1)}' +
+    '.gs-pop{position:fixed;z-index:2147483646;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,#C9BCFF 45%,#7B61E8);border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 10px rgba(30,10,80,.25)}' +
+    '@keyframes gsbreathe{50%{transform:scale(1.04,.96)}}@keyframes gszz{0%{transform:translate(0,4px);opacity:0}40%{opacity:1}100%{transform:translate(8px,-14px);opacity:0}}' +
+    '@keyframes gsform{0%{transform:scale(0)}100%{transform:scale(1)}}@keyframes gsspin{to{transform:rotate(360deg)}}' +
     '@keyframes gsbob{50%{transform:translateY(-6px)}}@keyframes gsjump{40%{transform:translateY(-24px) scale(1.06)}}@keyframes gswob{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}' +
     '@media (prefers-reduced-motion:reduce){.bub,.bub.yay,.bub.sad{animation:none}}@media print{.bub{display:none!important}}';
   function svg() {
@@ -25,12 +38,13 @@
       '<stop offset=".45" stop-color="#C9BCFF"/><stop offset="1" stop-color="#7B61E8"/></radialGradient></defs>' +
       '<circle cx="50" cy="52" r="44" fill="url(#' + id + ')" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>' +
       '<ellipse cx="32" cy="28" rx="11" ry="6" fill="#fff" opacity=".85" transform="rotate(-30 32 28)"/><circle cx="76" cy="70" r="3" fill="#fff" opacity=".7"/>' +
-      '<circle cx="38" cy="50" r="10" fill="#fff"/><circle cx="62" cy="50" r="10" fill="#fff"/>' +
+      '<g class="eyes"><circle cx="38" cy="50" r="10" fill="#fff"/><circle cx="62" cy="50" r="10" fill="#fff"/>' +
       '<g class="pup"><circle cx="38" cy="51" r="5" fill="#1E1B3A"/><circle cx="36.5" cy="49" r="1.6" fill="#fff"/></g>' +
       '<g class="pup"><circle cx="62" cy="51" r="5" fill="#1E1B3A"/><circle cx="60.5" cy="49" r="1.6" fill="#fff"/></g>' +
       '<rect class="lid" x="27" y="39" width="22" height="22" rx="11" fill="#9D88F2" style="transform-box:fill-box"/>' +
-      '<rect class="lid" x="51" y="39" width="22" height="22" rx="11" fill="#9D88F2" style="transform-box:fill-box"/>' +
-      '<circle cx="28" cy="66" r="5" fill="#FF9EC4" opacity=".7"/><circle cx="72" cy="66" r="5" fill="#FF9EC4" opacity=".7"/>' +
+      '<rect class="lid" x="51" y="39" width="22" height="22" rx="11" fill="#9D88F2" style="transform-box:fill-box"/></g>' +
+      '<g class="hap" fill="none" stroke="#1E1B3A" stroke-width="3.5" stroke-linecap="round"><path d="M30 53q8-10 16 0"/><path d="M54 53q8-10 16 0"/></g>' +
+      '<g class="blush"><circle cx="28" cy="66" r="5" fill="#FF9EC4" opacity=".7"/><circle cx="72" cy="66" r="5" fill="#FF9EC4" opacity=".7"/></g>' +
       '<path class="m-n" d="M43 68q7 6 14 0" fill="none" stroke="#1E1B3A" stroke-width="3" stroke-linecap="round"/>' +
       '<path class="m-s" d="M40 66q10 12 20 0z" fill="#1E1B3A"/><ellipse class="m-o" cx="50" cy="70" rx="4.5" ry="5.5" fill="#1E1B3A"/></svg>';
   }
@@ -38,7 +52,7 @@
     el.removeAttribute('data-bub'); el.classList.add('bub');
     el.setAttribute('role', 'button'); el.tabIndex = 0;
     if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', 'Bubbles, the GCSE Study mascot');
-    el.innerHTML = '<span class="say" aria-live="polite"></span>' + svg();
+    el.innerHTML = '<span class="say" aria-live="polite"></span><span class="zz" aria-hidden="true">z<i>z</i><b>z</b></span>' + svg();
   }
   function mountAll(root) { [].forEach.call((root || document).querySelectorAll('[data-bub]'), build); }
   function all() { return [].slice.call(document.querySelectorAll('.bub')); }
@@ -54,6 +68,7 @@
   }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   var HI = ["Hi! I'm Bubbles 👋", "You've got this!", 'One chapter at a time 🫧', 'Small steps, big grades!', 'Take a break if you need one'];
+  var FUN = ['Did you drink water today? 💧', "I'm 100% bubble 🫧", 'Drag me around!', 'Tap me 5 times… if you dare'];
   var GOOD = ['Nailed it!', 'Yes! 🎉', 'Big brain!', 'Spot on!'], BAD = ['So close!', 'Nearly! Read the why', "Next one's yours"];
   function init() {
     if (!document.body) return;
@@ -78,12 +93,57 @@
       [].forEach.call(b.querySelectorAll('.pup'), function (p) { p.setAttribute('transform', 'translate(' + (dx / d * m).toFixed(1) + ' ' + (dy / d * m).toFixed(1) + ')'); }); }); }
     addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(look); }, { passive: true });
     // blink now and then
-    if (!reduce) (function blink() { all().forEach(function (b) { if (!b.classList.contains('shy')) { b.classList.add('blink'); setTimeout(function () { b.classList.remove('blink'); }, 140); } }); setTimeout(blink, 2500 + Math.random() * 3500); })();
-    function poke(e) { var b = e.target.closest && e.target.closest('.bub'); if (!b) return;
-      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault();
-      var own = (b.getAttribute('data-hi') || '').split('|').filter(Boolean); say(pick(own.length ? own : HI), 'yay', b); }
-    document.addEventListener('click', poke); document.addEventListener('keydown', poke);
-    document.addEventListener('gs-ans', function (e) { say(pick(e.detail ? GOOD : BAD), e.detail ? 'yay' : 'sad'); });
+    if (!reduce) (function blink() { all().forEach(function (b) { if (!b.classList.contains('shy') && !b.classList.contains('sleep')) { b.classList.add('blink'); setTimeout(function () { b.classList.remove('blink'); }, 140); } }); setTimeout(blink, 2500 + Math.random() * 3500); })();
+    // bubbles that float out of the mascot (on cheers and pops)
+    function puff(b, k, spread, big) {
+      if (reduce || !document.body.animate) return; var r = b.getBoundingClientRect();
+      for (var i = 0; i < k; i++) { var d = document.createElement('div'), sz = (big ? 10 : 6) + Math.random() * (big ? 16 : 10);
+        d.className = 'gs-pop'; d.style.width = d.style.height = sz + 'px';
+        d.style.left = (r.left + r.width / 2 - sz / 2) + 'px'; d.style.top = (r.top + r.height / 2 - sz / 2) + 'px'; document.body.appendChild(d);
+        var a = big ? Math.random() * Math.PI * 2 : -Math.PI / 2 + (Math.random() - .5) * 1.6, dist = (big ? 50 : 40) + Math.random() * spread;
+        d.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * dist + 'px,' + (Math.sin(a) * dist - (big ? 0 : 30)) + 'px) scale(1)', opacity: 0 }],
+          { duration: 700 + Math.random() * 600, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = (function (x) { return function () { x.remove(); }; })(d); }
+    }
+    // tap = say hi; tap fast five times = pop (it comes back); double tap = spin; drag = throw it, it springs home
+    var taps = [], dragged = false, hoverT, lastPet = 0;
+    function act(b) {
+      var now = Date.now(); taps = taps.filter(function (t) { return now - t < 1600; }); taps.push(now);
+      if (b.classList.contains('sleep')) { wake(b); return; }
+      if (taps.length >= 5) { taps = []; b.classList.add('popped'); puff(b, 12, 40, true);
+        setTimeout(function () { b.classList.remove('popped'); b.classList.add('reform'); say(pick(["I'm back! 🫧", 'Pop! …and I\'m back', "You can't get rid of me 😄"]), 'yay', b);
+          setTimeout(function () { b.classList.remove('reform'); }, 800); }, 1200); return; }
+      if (taps.length === 2 && now - taps[0] < 380 && !reduce) { b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); setTimeout(function () { b.classList.remove('spin'); }, 850); say(pick(['Wheee! 🌀', 'Spin!', "I'm dizzy 😵‍💫"]), null, b); return; }
+      if (taps.length === 3) { say('Careful, I might pop! 🫧', 'sad', b); return; }
+      var own = (b.getAttribute('data-hi') || '').split('|').filter(Boolean); say(pick(own.length && Math.random() < .6 ? own : HI.concat(FUN)), 'yay', b);
+    }
+    document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.bub'); if (!b) return; e.preventDefault(); if (dragged) { dragged = false; return; } act(b); });
+    document.addEventListener('keydown', function (e) { var b = e.target.closest && e.target.closest('.bub'); if (!b || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); act(b); });
+    // drag
+    document.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest && e.target.closest('.bub'); if (!b || e.button) return;
+      var x0 = e.clientX, y0 = e.clientY, on = false, lx = x0;
+      function mv(ev) { var dx = ev.clientX - x0, dy = ev.clientY - y0;
+        if (!on && Math.hypot(dx, dy) > 6) { on = true; b.classList.add('drag'); b.style.transition = 'none'; try { b.setPointerCapture(e.pointerId); } catch (x) {} say(pick(['Whoa!', 'Where are we going?', 'Wheee!']), null, b); }
+        if (on) { b.style.translate = dx + 'px ' + dy + 'px'; b.style.setProperty('--tilt', Math.max(-25, Math.min(25, (ev.clientX - lx) * 2)) + 'deg'); lx = ev.clientX; } }
+      function up() { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+        if (!on) return; dragged = true; setTimeout(function () { dragged = false; }, 50);
+        b.classList.remove('drag'); b.style.transition = 'translate .7s cubic-bezier(.3,1.7,.5,1)'; b.style.translate = '0px 0px';
+        setTimeout(function () { b.style.transition = ''; b.style.translate = ''; }, 750); say(pick(['Boing! 🫧', 'Home sweet home', 'Again! Again!']), 'yay', b); }
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+    // hold the pointer over it = it gets tickled
+    document.addEventListener('pointerover', function (e) { var b = e.target.closest && e.target.closest('.bub'); if (!b || e.pointerType !== 'mouse') return;
+      clearTimeout(hoverT); hoverT = setTimeout(function () { if (b.matches(':hover') && !b.classList.contains('sleep')) { b.classList.add('pet');
+        if (Date.now() - lastPet > 8000) { lastPet = Date.now(); say(pick(['Hehe, that tickles!', '☺️', 'Aww, thanks!']), null, b); } } }, 700); });
+    document.addEventListener('pointerout', function (e) { var b = e.target.closest && e.target.closest('.bub'); if (!b || (e.relatedTarget && b.contains(e.relatedTarget))) return; clearTimeout(hoverT); b.classList.remove('pet'); });
+    // nap when nobody is around for a while
+    var idleT, asleepAt = 0;
+    function wake(b) { all().forEach(function (x) { x.classList.remove('sleep'); }); if (asleepAt && Date.now() - asleepAt > 2500) say(pick(["Oh! I'm awake! 👀", "Wasn't sleeping, promise", 'Back to revising?']), 'yay', b); asleepAt = 0; }
+    function active() { if (asleepAt) wake(); clearTimeout(idleT); idleT = setTimeout(function () { if (document.hidden) return; asleepAt = Date.now(); all().forEach(function (x) { x.classList.add('sleep'); }); }, 40000); }
+    ['pointermove', 'keydown', 'scroll', 'touchstart'].forEach(function (t) { addEventListener(t, active, { passive: true }); }); active();
+    // little comments on the theme switch
+    addEventListener('gs-theme', function () { var d = window.gsTheme && gsTheme.get() === 'dark'; say(d ? 'Lights off 🌙' : 'Lights on ☀️', 'yay'); });
+    document.addEventListener('gs-ans', function (e) { var b = main(); say(pick(e.detail ? GOOD : BAD), e.detail ? 'yay' : 'sad', b); if (e.detail && b) puff(b, 7, 30); });
   }
   window.gsMascot = { say: say, mount: mountAll, shy: function (on) { all().forEach(function (b) { b.classList.toggle('shy', !!on); }); } };
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
