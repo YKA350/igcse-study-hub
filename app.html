@@ -529,7 +529,7 @@ function chooser(force) {
     el.remove(); tabs(); route(); toast("Subjects saved ✓");
   };
 }
-document.addEventListener("click", e => { if (e.target.closest("#mysubj, #manageCourses")) chooser(true); });
+document.addEventListener("click", e => { if (e.target.closest("#talkUs")) { if (window.gsChat) window.gsChat.open(); return; } if (e.target.closest("#mysubj, #manageCourses")) chooser(true); });
 /* ---- sync progress to the signed-in account (Firestore users/<uid>) so it follows the student to any device ---- */
 function startSync() {
   if (!window.cloudLoad || !window.authUser || window.__syncOn) return; window.__syncOn = true;
@@ -785,14 +785,13 @@ function pageHTML() {
     return `<article class="scard" style="--c:${sColor(s)}"><div class="top"><span class="blob"></span><span class="em" aria-hidden="true">${d.icon}</span><div class="code">${d.code}</div><h2>${d.name}</h2><p>${tried}/${d.ch.length} chapter quizzes tried</p></div>
       <div class="body"><div class="actions">${EXAM[s] ? `<a class="btn primary" href="#${s}-exam">📝 Exam questions</a>` : ""}<a class="btn ${EXAM[s] ? "" : "primary"}" href="#${s}-quiz">⚡ Mixed quiz</a><a class="btn" href="#${s}">Chapters</a></div></div></article>`; }).join("")}</div>
     <p class="status">Mixed = questions from every chapter. For a single chapter, open the subject, open a chapter, then tap its quiz or exam button.</p>`;
-  const em = (window.SITE || {}).supportEmail;
   const faq = [["How do the quizzes work?", "Each round has 10 or more questions. Maths questions use fresh numbers every time. Your best score for each chapter is saved."],
     ["Is my progress saved?", "Yes. Ticked checklist points and quiz scores are saved in this browser on this device. They do not follow you to another device."],
     ["Where are the slides and notes?", "Open a subject, then a chapter. Notes are split into one tab per section, and Slides open from the same chapter."],
     ["A question or answer looks wrong", "Please tell us the subject, chapter and question so we can fix it."],
     ["I can't log in", "Try Continue with Google, or use Forgot password on the login page. Make sure you use the same method you signed up with."]];
   return `<div class="faq">${faq.map(f => `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("")}
-    <div class="contact"><h3>Still need help?</h3>${em ? `<p>Email us at <b>${esc(em)}</b></p><div class="cbtns"><a class="btn primary" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(em)}&su=Study%20Hub%20support">✉ Write in Gmail</a><a class="btn" href="mailto:${esc(em)}?subject=Study%20Hub%20support">Open my mail app</a><button class="btn" type="button" id="copyem" data-em="${esc(em)}">📋 Copy address</button></div>` : `<p>Support contact details are coming soon.</p>`}</div></div>`;
+    <div class="contact"><h3>Still need help?</h3><p>Chat with us and we'll reply as soon as we can.</p><div class="cbtns"><button class="btn primary" type="button" id="talkUs">💬 Talk to us</button></div></div></div>`;
 }
 function renderList() {
   const q = query.trim().toLowerCase(), main = $("#main");
