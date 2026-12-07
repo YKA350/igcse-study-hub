@@ -551,14 +551,14 @@ function startSync() {
   let pushing = false;
   async function push(fields) {
     const names = Object.keys(fields); if (!names.length || pushing) return; pushing = true;
-    try { const ts = {}; names.forEach(n => ts[n] = TS[n] || Date.now()); await window.cloudSave(fields, ts); names.forEach(n => SNAP[n] = fields[n]); keep(); } catch (e) {} pushing = false;
+    try { const ts = {}; names.forEach(n => ts[n] = TS[n] || Date.now()); await window.cloudSave(fields, ts); names.forEach(n => SNAP[n] = fields[n]); keep(); try { localStorage.removeItem("gsSyncErr"); } catch (x) {} } catch (e) { try { localStorage.setItem("gsSyncErr", String((e && (e.code || e.message)) || e)); } catch (x) {} } pushing = false;
   }
   function scan() {
     const out = {}; BASES.forEach(b => { const v = get(b), f = fld(b); if (v != null && v !== SNAP[f]) { TS[f] = Date.now(); out[f] = v; } });
     if (Object.keys(out).length) push(out);
   }
   (async () => {
-    let cloud; try { cloud = await window.cloudLoad(); } catch (e) { cloud = null; } if (!cloud) return;
+    let cloud; for (let i = 0; i < 6 && !cloud; i++) { try { cloud = await window.cloudLoad(); } catch (e) { cloud = null; await new Promise(r => setTimeout(r, 3000 * (i + 1))); } } if (!cloud) return;
     const cd = cloud.data || {}, ct = cloud.ts || {}, up = {}; let changed = false;
     BASES.forEach(b => {
       const f = fld(b), lv = get(b), cv = cd[f];
@@ -569,7 +569,8 @@ function startSync() {
       if ((ct[f] || 0) > (TS[f] || 0)) { put(b, cv); SNAP[f] = cv; TS[f] = ct[f]; changed = true; } else { TS[f] = TS[f] || 1; up[f] = lv; }
     });
     keep(); await push(up);
-    if (changed && !sessionStorage.getItem("gsSyncReload")) { sessionStorage.setItem("gsSyncReload", "1"); location.reload(); return; }
+    if (changed && Date.now() - (+sessionStorage.getItem("gsSyncReload") || 0) > 20000) { sessionStorage.setItem("gsSyncReload", String(Date.now())); location.reload(); return; }
+    window.gsSyncNow = scan;
     setInterval(scan, 5000); addEventListener("pagehide", scan); document.addEventListener("visibilitychange", () => { if (document.hidden) scan(); });
   })();
 }
@@ -1417,7 +1418,7 @@ const earned = () => load(acctKey("gsBadges:"), {});
 let awardQ = 0;
 function award(id, silent) {
   const e = earned(); if (e[id]) return; const b = BADGES.find(x => x[0] === id); if (!b) return;
-  e[id] = new Date().toISOString().slice(0, 10); save(acctKey("gsBadges:"), e);
+  e[id] = new Date().toISOString().slice(0, 10); save(acctKey("gsBadges:"), e); try { window.gsSyncNow && setTimeout(window.gsSyncNow, 300); } catch (x) {}
   if (silent) return;
   try { window.gsMascot && gsMascot.mood("wow", "New badge! " + b[1]); } catch (e) {}
   setTimeout(() => { toast(`${b[1]} New badge: ${b[2]}!`); confetti(innerWidth / 2, innerHeight * .4, 80, .9); bsay(`Badge! ${b[2]} ${b[1]}`, "yay"); awardQ = Math.max(0, awardQ - 1); }, 400 + awardQ * 3400);
