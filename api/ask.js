@@ -28,12 +28,12 @@ Possibly useful notes from the site:
 
 Student question: """${question.slice(0, 400)}"""`;
     let text = "", why = "";
-    for (const mdl of [process.env.GROQ_MODEL, "llama-3.1-8b-instant", "llama-3.3-70b-versatile"].filter(Boolean)) {
+    for (const mdl of [process.env.GROQ_MODEL, "openai/gpt-oss-20b", "llama-3.1-8b-instant", "openai/gpt-oss-120b", "llama-3.3-70b-versatile"].filter(Boolean)) {
       let r;
       try {
-        r = await fetch("https://api.groq.com/openai/v1/chat/completions", {method: "POST", signal: AbortSignal.timeout(9000), headers: {Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "content-type": "application/json"}, body: JSON.stringify({model: mdl, messages: [{role: "user", content: prompt}], max_tokens: 350, temperature: 0.3})});
+        r = await fetch("https://api.groq.com/openai/v1/chat/completions", {method: "POST", signal: AbortSignal.timeout(9000), headers: {Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "content-type": "application/json"}, body: JSON.stringify({model: mdl, messages: [{role: "user", content: prompt}], max_tokens: mdl.startsWith("openai/") ? 900 : 350, temperature: 0.3, ...(mdl.startsWith("openai/") ? {reasoning_effort: "low"} : {})})});
       } catch (e) { why = "timeout"; continue; }
-      if (!r.ok) { why = "Groq " + r.status; continue; }
+      if (!r.ok) { let m = ""; try { m = ((await r.json()).error || {}).message || ""; } catch (e) {} why = `Groq ${r.status} ${mdl}: ${m.slice(0, 90)}`; continue; }
       const j = await r.json();
       text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || "").trim();
       if (text) break;
