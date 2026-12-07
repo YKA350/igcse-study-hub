@@ -390,32 +390,37 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0; 
 .xp { background: var(--soft); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 900; font-size: 14px; }
 
 /* ask bubbles panel */
-.hero2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: clamp(18px, 3vw, 40px); align-items: center; }
+.hero2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .95fr); gap: clamp(18px, 3vw, 40px); align-items: center; }
 .hero2 .hleft { grid-column: 1; grid-row: 1; } .hero2 .bpanel { grid-column: 2; grid-row: 1; }
-.hero2 h1.mega { max-width: 14ch; }
-.bpanel { position: relative; z-index: 2; padding: 16px; border-radius: 24px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(30,20,90,.35); animation: bpIn .7s cubic-bezier(.2,.8,.2,1) both .15s; color: #fff; }
-@keyframes bpIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
-.bp-head { display: flex; align-items: center; gap: 12px; }
-.bpanel .bub, .hero .bpanel .bub { position: relative; right: auto; top: auto; margin: 0; width: 76px; height: 76px; flex: none; }
+.hero2 h1.mega { max-width: 14ch; } .hero2 .bubbles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.bpanel { position: relative; z-index: 5; padding: 18px; border-radius: 28px; color: #fff; background: radial-gradient(120% 90% at 0% 0%, #3a2c8f 0%, #1f1650 55%, #160f3a 100%); border: 1.5px solid rgba(255,224,102,.55); box-shadow: 0 0 0 6px rgba(255,224,102,.10), 0 24px 60px rgba(14,8,50,.55); animation: bpIn .8s cubic-bezier(.2,.8,.2,1) both .15s; overflow: hidden; }
+.bpanel::before { content: ""; position: absolute; width: 220px; height: 220px; right: -70px; top: -90px; border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; background: rgba(255,224,102,.12); animation: gsMorph 14s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes bpIn { from { opacity: 0; transform: translateY(22px) scale(.96); } to { opacity: 1; transform: none; } }
+.bp-kick { display: flex; align-items: center; gap: 8px; font: 900 12px var(--font); letter-spacing: 1.6px; text-transform: uppercase; color: #FFE066; position: relative; }
+.bp-kick i { width: 8px; height: 8px; border-radius: 50%; background: #7CF2B0; box-shadow: 0 0 0 0 rgba(124,242,176,.6); animation: bpLive 1.8s infinite; } .bp-kick span { margin-left: auto; opacity: .6; letter-spacing: .6px; text-transform: none; font-weight: 700; }
+@keyframes bpLive { to { box-shadow: 0 0 0 9px rgba(124,242,176,0); } }
+.bp-chat { display: flex; align-items: flex-start; gap: 14px; margin-top: 12px; position: relative; }
+.bpanel .bub, .hero .bpanel .bub { position: relative; right: auto; top: auto; margin: 0; width: 84px; height: 84px; flex: none; }
 .bpanel .bub .say { display: none; }
-.hero2 .bubbles { z-index: 0; } .hero2 .bpanel { z-index: 5; }
-.bp-t b { display: block; font: 900 20px var(--font); } .bp-t span { font-size: 13px; opacity: .9; font-weight: 600; line-height: 1.3; display: block; }
-.bp-form { display: flex; gap: 8px; margin-top: 12px; }
-.bp-form input { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 999px; border: 2px solid transparent; background: rgba(20,14,60,.55); color: #fff; font: 700 15px var(--font); outline: none; transition: border-color .2s, box-shadow .2s; }
-.bp-form input::placeholder { color: rgba(255,255,255,.65); } .bp-form input:focus { border-color: #FFE066; box-shadow: 0 0 0 4px rgba(255,224,102,.25); }
-.bp-form .btn { white-space: nowrap; }
-.bp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.bp-chip { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: #fff; padding: 6px 11px; border-radius: 999px; font: 700 12.5px var(--font); cursor: pointer; transition: transform .15s, background .15s; }
-.bp-chip:hover { background: rgba(255,255,255,.25); transform: translateY(-2px); }
-.bp-ans { margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: #fff; color: #231a4d; animation: pop .35s cubic-bezier(.2,.8,.2,1) both; font-size: 15px; line-height: 1.45; font-weight: 600; max-height: 360px; overflow: auto; }
-.bp-ans p { margin: 0; } .bp-ans em { display: block; margin-top: 8px; font-size: 11.5px; color: #7a72a8; font-style: normal; }
-.bp-links { display: grid; gap: 6px; margin-top: 10px; transition: opacity .4s; }
-.bp-link { display: block; padding: 9px 12px; border-radius: 12px; background: #efeaff; color: #3b2d9c; font: 800 13px var(--font); text-decoration: none; border-left: 4px solid var(--c, #6d5dd3); transition: transform .15s; } .bp-link:hover { transform: translateX(3px); } .bp-link.prac { background: #fff3c4; color: #6a4b00; border-left-color: #f2b300; }
-.bp-think { display: flex; gap: 6px; padding: 6px 2px; } .bp-think i { width: 9px; height: 9px; border-radius: 50%; background: #8b7be0; animation: bpDot 1s ease-in-out infinite; } .bp-think i:nth-child(2) { animation-delay: .15s; } .bp-think i:nth-child(3) { animation-delay: .3s; }
-@keyframes bpDot { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-7px); opacity: 1; } }
+.bp-say { flex: 1; min-width: 0; position: relative; }
+.bp-say::before { content: ""; position: absolute; left: -9px; top: 26px; width: 18px; height: 18px; background: #FFF8E4; transform: rotate(45deg); border-radius: 3px; }
+.bp-ans { position: relative; padding: 14px 16px; border-radius: 20px; background: #FFF8E4; color: #2a1d63; animation: pop .4s cubic-bezier(.2,.8,.2,1) both; max-height: 330px; overflow: auto; min-height: 58px; }
+.bp-serif { margin: 0; font: italic 400 clamp(19px, 2.2vw, 23px)/1.3 "Instrument Serif", Georgia, serif; letter-spacing: 0; } .bp-serif .w { overflow: hidden; vertical-align: top; display: inline-block; padding-bottom: .08em; } .bp-serif .w > span { display: inline-block; animation: wup .7s cubic-bezier(.2,.8,.2,1) both; }
+.bp-ans em { display: block; margin-top: 8px; font: 600 11.5px var(--font); color: #8a7fb8; font-style: normal; }
+.bp-links { display: grid; gap: 6px; margin-top: 10px; opacity: 0; animation: bpFade .5s ease both; } @keyframes bpFade { to { opacity: 1; } }
+.bp-link { display: block; padding: 9px 12px; border-radius: 12px; background: #ece6ff; color: #3b2d9c; font: 800 13px var(--font); text-decoration: none; border-left: 4px solid var(--c, #6d5dd3); transition: transform .15s; } .bp-link:hover { transform: translateX(3px); } .bp-link.prac { background: #ffe9a6; color: #5c4200; border-left-color: #f2b300; }
+.bp-form { display: flex; gap: 8px; margin-top: 14px; position: relative; }
+.bp-form input { flex: 1; min-width: 0; padding: 13px 18px; border-radius: 999px; border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: #fff; font: 700 15px var(--font); outline: none; transition: border-color .2s, box-shadow .2s, background .2s; }
+.bp-form input::placeholder { color: rgba(255,255,255,.55); } .bp-form input:focus { border-color: #FFE066; background: rgba(255,255,255,.12); box-shadow: 0 0 0 4px rgba(255,224,102,.22); }
+.bp-form .btn { background: #FFE066; color: #2a1d63; border: 0; width: 48px; padding: 0; font-size: 18px; transition: transform .15s; } .bp-form .btn:hover { transform: scale(1.08) rotate(-8deg); }
+.bp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; position: relative; }
+.bp-chip { border: 1px solid rgba(255,224,102,.4); background: transparent; color: #FFE066; padding: 6px 12px; border-radius: 999px; font: 700 12.5px var(--font); cursor: pointer; transition: transform .15s, background .15s; }
+.bp-chip:hover { background: rgba(255,224,102,.16); transform: translateY(-2px); }
+.bp-think { display: flex; gap: 6px; padding: 12px 2px; } .bp-think i { width: 10px; height: 10px; border-radius: 50%; background: #7b6bd6; animation: bpDot 1s ease-in-out infinite; } .bp-think i:nth-child(2) { animation-delay: .15s; } .bp-think i:nth-child(3) { animation-delay: .3s; }
+@keyframes bpDot { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-8px); opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
-@media (max-width: 860px) { .hero2 { grid-template-columns: 1fr; } .hero2 .hleft, .hero2 .bpanel { grid-column: 1; grid-row: auto; } .hero2 .bpanel { order: 2; } .hero2 h1.mega { max-width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .bpanel, .bp-ans, .bp-think i { animation: none; } }
+@media (max-width: 860px) { .hero2 { grid-template-columns: 1fr; } .hero2 .hleft, .hero2 .bpanel { grid-column: 1; grid-row: auto; } .hero2 h1.mega { max-width: 100%; } .hero2 .hleft { order: 1; } .hero2 .bpanel { order: 2; } .bp-ans { max-height: none; } .bpanel .bub, .hero .bpanel .bub { width: 64px; height: 64px; } }
+@media (prefers-reduced-motion: reduce) { .bpanel, .bp-ans, .bp-think i, .bpanel::before, .bp-kick i, .bp-serif .w > span, .bp-links { animation: none; opacity: 1; } }
 .dask { display: flex; gap: 8px; margin-top: 4px; } .dask input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--line, #ddd); background: var(--card); color: inherit; font: 600 14px var(--font); } .dsay { margin: 6px 2px 0; font-size: 14px; color: var(--muted); } .dans { padding: 12px 14px; border-radius: 16px; background: var(--soft); border-left: 4px solid var(--c); font-size: 14px; display: grid; gap: 4px; } .dans small { font: 800 11px var(--font); text-transform: uppercase; color: var(--muted); } .dans.ai { border-left-color: var(--accent, #6a5acd); } .dans em { font-size: 12px; color: var(--muted); } .dans a { font-weight: 800; justify-self: start; } .linkb { background: none; border: 0; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; padding: 0; }
 .dsl { margin-top: 16px; display: grid; gap: 8px; } .dsh { display: flex; align-items: center; gap: 8px; font: 800 12px var(--font); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); } .dsl .dsug { margin-top: 0; padding: 10px 14px; } .dsn { width: 24px; height: 24px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font: 800 12px var(--font); flex: none; }
 .dsug { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 12px 14px; border-radius: 18px; background: var(--soft); } .dsb { font-size: 26px; animation: bob 4s ease-in-out infinite; } .dst { flex: 1 1 200px; min-width: 0; font-size: 14px; } .dst b { display: block; color: var(--muted); font: 800 12px var(--font); text-transform: uppercase; letter-spacing: .04em; }
@@ -807,11 +812,13 @@ async function askIndex() {
 }
 const ASKEX = {biology: "What is osmosis?", chemistry: "What is a covalent bond?", physics: "How do I calculate speed?", maths: "How do I solve a quadratic?", humanbio: "What does insulin do?", cs: "What is binary search?", geography: "What causes earthquakes?"};
 function askPanel() {
-  const ex = MY().map(s => ASKEX[s]).filter(Boolean).slice(0, 3), tip = bubTips()[0];
-  return `<aside class="bpanel" aria-label="Ask Bubbles"><div class="bp-head"><div data-bub data-hi="${esc((tip ? tip.text : "Ask me anything!").replace(/[|"<&]/g, ""))}"></div><div class="bp-t"><b>Ask Bubbles</b><span>Any question, any subject. I'll answer and show you where to read more.</span></div></div>
-    <form id="askForm" class="bp-form"><input id="askIn" type="text" placeholder="Type your question…" autocomplete="off" maxlength="120" aria-label="Ask Bubbles a question"><button class="btn primary" type="submit">Ask ➤</button></form>
-    <div class="bp-chips">${ex.map(x => `<button type="button" class="bp-chip" data-ask="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-    <div id="askOut" aria-live="polite"></div></aside>`;
+  const ex = MY().map(s => ASKEX[s]).filter(Boolean).slice(0, 3), tip = bubTips()[0], nm = ((window.authUser && authUser.displayName) || "").trim().split(/\s+/)[0];
+  const hi = `Hi${nm ? " " + nm : ""}! Ask me anything you're stuck on.`;
+  return `<aside class="bpanel" aria-label="Ask Bubbles"><div class="bp-kick"><i></i>Ask Bubbles<span>live study help</span></div>
+    <div class="bp-chat"><div data-bub data-hi="${esc((tip ? tip.text : "Ask me anything!").replace(/[|"<&]/g, ""))}"></div>
+      <div class="bp-say" id="askOut" aria-live="polite"><div class="bp-ans"><p class="bp-serif">${words(hi, .5)}</p></div></div></div>
+    <form id="askForm" class="bp-form"><input id="askIn" type="text" placeholder="Type your question…" autocomplete="off" maxlength="120" aria-label="Ask Bubbles a question"><button class="btn" type="submit" aria-label="Ask">➤</button></form>
+    <div class="bp-chips">${ex.map(x => `<button type="button" class="bp-chip" data-ask="${esc(x)}">${esc(x)}</button>`).join("")}</div></aside>`;
 }
 let askTimer = 0;
 function typeInto(el, text, done) {
@@ -822,7 +829,7 @@ function typeInto(el, text, done) {
 async function askBubbles(text) {
   const out = $("#askOut"); if (!out) return;
   const qt = [...new Set(toks(text))]; if (!qt.length) { out.innerHTML = ""; return; }
-  out.innerHTML = `<div class="bp-ans"><div class="bp-think"><i></i><i></i><i></i></div></div>`;
+  out.innerHTML = `<div class="bp-ans"><div class="bp-think"><i></i><i></i><i></i></div></div>`; try { gsMascot.hold(true); } catch (e) {}
   const {rows, df, n} = await askIndex();
   const sc = rows.map(r => { let s = 0, hit = 0; qt.forEach(w => { if (r.t.has(w)) { s += Math.log(1 + n / (df.get(w) || 1)); hit++; } }); return {r, s: hit ? s * (hit / qt.length) : 0}; }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
   const good = sc.length && sc[0].s >= 2, seen = new Set(), top = [];
@@ -843,9 +850,11 @@ async function askBubbles(text) {
   } catch (e) {
     if (top[0]) { answer = `${top[0].q.replace(/\.\.\.$/, "")} ${top[0].a}${top[0].e ? ". " + top[0].e : ""}`.replace(/\s+/g, " "); note = `Answered from your question bank (${e.message}).`; }
   }
-  if (!answer) { out.innerHTML = `<div class="bp-ans"><p>Hmm, I couldn't find that. Try different words, or <button class="linkb" type="button" id="talkUs">talk to us</button>.</p></div>`; return; }
-  out.innerHTML = `<div class="bp-ans"><p id="bpText"></p><em>${esc(note)}</em><div class="bp-links" style="opacity:0">${links}</div></div>`;
-  typeInto($("#bpText"), answer, () => { const l = $(".bp-links"); if (l) l.style.opacity = ""; });
+  try { gsMascot.hold(false); } catch (e) {}
+  if (!answer) { out.innerHTML = `<div class="bp-ans"><p class="bp-serif">Hmm, I couldn't find that. Try different words, or <button class="linkb" type="button" id="talkUs">talk to us</button>.</p></div>`; return; }
+  const nw = answer.split(" ").length;
+  out.innerHTML = `<div class="bp-ans"><p class="bp-serif">${words(answer, 0)}</p><em>${esc(note)}</em><div class="bp-links" style="animation-delay:${Math.min(2.6, nw * .07 + .2).toFixed(2)}s">${links}</div></div>`;
+  const mb = $(".bpanel .bub"); if (mb) { mb.classList.remove("yay"); void mb.offsetWidth; mb.classList.add("yay"); setTimeout(() => mb.classList.remove("yay"), 1800); }
 }
 document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".bp-chip"); if (c) { $("#askIn").value = c.dataset.ask; askBubbles(c.dataset.ask); } });
 document.addEventListener("submit", e => { if (e.target.id === "askForm") { e.preventDefault(); askBubbles($("#askIn").value); } });
