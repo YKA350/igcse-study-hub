@@ -1,4 +1,4 @@
-// Vercel serverless function: "Ask Bubbles" study questions. Uses GEMINI_API_KEY (same key as /api/mark).
+// Vercel serverless function: "Ask Bubbles" study questions. Uses GROQ_API_KEY (free at console.groq.com). Never uses the Gemini key, so marking keeps its quota.
 const FIREBASE_KEY = "AIzaSyB_hcixGzbGWYpyf0-QC6sOhQgKe_628u0"; // public web key, only verifies sign-in tokens
 const DAILY_LIMIT = 25, TOTAL_LIMIT = 800;
 const hits = new Map(); // best-effort per server instance
@@ -10,7 +10,7 @@ async function uidFromToken(token) {
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({error: "POST only"});
   try {
-    if (!process.env.GEMINI_API_KEY) return res.status(500).json({error: "off"});
+    if (!process.env.GROQ_API_KEY) return res.status(500).json({error: "off"});
     const {token, question, context, subject} = req.body || {};
     const uid = token ? await uidFromToken(token) : null;
     if (!uid) return res.status(401).json({error: "Please sign in to ask Bubbles."});
@@ -27,16 +27,15 @@ Possibly useful notes from the site:
 - ${ctx || "(none)"}
 
 Student question: """${question.slice(0, 400)}"""`;
-    const models = [process.env.GEMINI_MODEL, "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash"].filter(Boolean);
     let text = "";
-    for (const mdl of models) {
+    for (const mdl of [process.env.GROQ_MODEL, "llama-3.1-8b-instant", "llama-3.3-70b-versatile"].filter(Boolean)) {
       let r;
       try {
-        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent`, {method: "POST", signal: AbortSignal.timeout(9000), headers: {"x-goog-api-key": process.env.GEMINI_API_KEY, "content-type": "application/json"}, body: JSON.stringify({contents: [{parts: [{text: prompt}]}], generationConfig: {maxOutputTokens: 400, temperature: 0.3}})});
+        r = await fetch("https://api.groq.com/openai/v1/chat/completions", {method: "POST", signal: AbortSignal.timeout(9000), headers: {Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "content-type": "application/json"}, body: JSON.stringify({model: mdl, messages: [{role: "user", content: prompt}], max_tokens: 350, temperature: 0.3})});
       } catch (e) { continue; }
       if (!r.ok) continue;
       const j = await r.json();
-      text = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map(p => p.text || "").join("").trim();
+      text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || "").trim();
       if (text) break;
     }
     if (!text) return res.status(502).json({error: "busy"});
