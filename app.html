@@ -828,7 +828,8 @@ function typeInto(el, text, done) {
 }
 async function askBubbles(text) {
   const out = $("#askOut"); if (!out) return;
-  const qt = [...new Set(toks(text))]; if (!qt.length) { out.innerHTML = ""; return; }
+  text = text.trim(); if (text.length < 2) return;
+  const qt = [...new Set(toks(text))];
   out.innerHTML = `<div class="bp-ans"><div class="bp-think"><i></i><i></i><i></i></div></div>`; try { gsMascot.hold(true); } catch (e) {}
   const {rows, df, n} = await askIndex();
   const sc = rows.map(r => { let s = 0, hit = 0; qt.forEach(w => { if (r.t.has(w)) { s += Math.log(1 + n / (df.get(w) || 1)); hit++; } }); return {r, s: hit ? s * (hit / qt.length) : 0}; }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
@@ -838,20 +839,23 @@ async function askBubbles(text) {
   const ch = []; top.forEach(r => { if (!ch.some(c => c.s === r.s && c.n === r.n) && ch.length < 2) ch.push({s: r.s, n: r.n}); });
   const links = ch.map(c => { const C = DATA[c.s].ch.find(x => +x.n === +c.n); return C ? `<a class="bp-link" href="#${c.s}-ch-${c.n}" style="--c:${sColor(c.s)}">📖 Read: ${esc(DATA[c.s].name)} Ch ${c.n} · ${esc(C.title)}</a>` : ""; }).join("") +
     (top[0] ? `<a class="bp-link prac" href="${top[0].href}">⚡ Practise this topic</a>` : "");
-  let answer = "", note = "";
+  let answer = "", note = "", err = "";
+  const calc = /^[\d\s+\-*\/().x×÷^%]+$/.test(text) && /\d\s*[+\-*\/x×÷^%]\s*[\d(]/.test(text) ? (() => { try { const v = Function(`"use strict";return (${text.replace(/[x×]/g, "*").replace(/÷/g, "/").replace(/\^/g, "**")})`)(); return Number.isFinite(v) ? +v.toFixed(8) : null; } catch (e) { return null; } })() : null;
   const dk = "gsAsk:" + dayN(), used = +(localStorage.getItem(dk) || 0);
   try {
+    if (calc != null) { answer = `${text.replace(/\s+/g, " ")} = ${calc}`; note = "Worked out on your device."; throw new Error("calc"); }
     if (used >= 25) throw new Error("daily limit reached");
     const token = window.authToken ? await window.authToken() : null;
     const r = await fetch("/api/ask", {signal: AbortSignal.timeout(15000), method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({token, question: text, subject: MY().map(s => DATA[s].name).join(", "), context: top.map(x => x.q + " " + x.a + ". " + x.e)})});
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { if (r.status === 429) localStorage.setItem(dk, "25"); throw new Error(j.error === "off" ? "AI key not active yet" : (j.error || "status " + r.status)); }
+    if (!r.ok) { if (r.status === 429) localStorage.setItem(dk, "25"); throw new Error(j.error === "off" ? "AI key not active yet" : ((j.error || "status " + r.status) + (j.detail ? ", " + j.detail : ""))); }
     localStorage.setItem(dk, String(used + 1)); answer = j.answer; note = "AI can make mistakes. Check your notes.";
   } catch (e) {
-    if (top[0]) { answer = `${top[0].q.replace(/\.\.\.$/, "")} ${top[0].a}${top[0].e ? ". " + top[0].e : ""}`.replace(/\s+/g, " "); note = `Answered from your question bank (${e.message}).`; }
+    if (e.message !== "calc") { err = e.message; if (good && sc[0].s >= 4 && top[0]) { answer = `${top[0].q.replace(/\.\.\.$/, "")} ${top[0].a}${top[0].e ? ". " + top[0].e : ""}`.replace(/\s+/g, " "); note = `My AI is unavailable (${err}), so this is from your question bank.`; } }
   }
+
   try { gsMascot.hold(false); } catch (e) {}
-  if (!answer) { out.innerHTML = `<div class="bp-ans"><p class="bp-serif">Hmm, I couldn't find that. Try different words, or <button class="linkb" type="button" id="talkUs">talk to us</button>.</p></div>`; return; }
+  if (!answer) { out.innerHTML = `<div class="bp-ans"><p class="bp-serif">Sorry, I can't answer that right now.</p><em>${esc(err ? "Reason: " + err + ". " : "")}Try again in a minute, or <button class="linkb" type="button" id="talkUs">talk to us</button>.</em></div>`; return; }
   const nw = answer.split(" ").length;
   out.innerHTML = `<div class="bp-ans"><p class="bp-serif">${words(answer, 0)}</p><em>${esc(note)}</em><div class="bp-links" style="animation-delay:${Math.min(2.6, nw * .07 + .2).toFixed(2)}s">${links}</div></div>`;
   const mb = $(".bpanel .bub"); if (mb) { mb.classList.remove("yay"); void mb.offsetWidth; mb.classList.add("yay"); setTimeout(() => mb.classList.remove("yay"), 1800); }

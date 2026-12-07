@@ -27,18 +27,18 @@ Possibly useful notes from the site:
 - ${ctx || "(none)"}
 
 Student question: """${question.slice(0, 400)}"""`;
-    let text = "";
+    let text = "", why = "";
     for (const mdl of [process.env.GROQ_MODEL, "llama-3.1-8b-instant", "llama-3.3-70b-versatile"].filter(Boolean)) {
       let r;
       try {
         r = await fetch("https://api.groq.com/openai/v1/chat/completions", {method: "POST", signal: AbortSignal.timeout(9000), headers: {Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "content-type": "application/json"}, body: JSON.stringify({model: mdl, messages: [{role: "user", content: prompt}], max_tokens: 350, temperature: 0.3})});
-      } catch (e) { continue; }
-      if (!r.ok) continue;
+      } catch (e) { why = "timeout"; continue; }
+      if (!r.ok) { why = "Groq " + r.status; continue; }
       const j = await r.json();
       text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || "").trim();
       if (text) break;
     }
-    if (!text) return res.status(502).json({error: "busy"});
+    if (!text) return res.status(502).json({error: "AI busy", detail: why});
     hits.set(uid, used + 1); hits.set("total", total + 1);
     res.status(200).json({answer: text.replace(/[*_`#]/g, "").slice(0, 900)});
   } catch (e) { res.status(500).json({error: "failed"}); }
