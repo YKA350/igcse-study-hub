@@ -1,5 +1,5 @@
 /* GCSE Study service worker: cache-first for fonts/icons/thumbs, network-first (cache fallback) for pages. Never touches /api or Firebase. */
-const VERSION = 'gs-v24', STATIC = 'gs-static-' + VERSION, PAGES = 'gs-pages-' + VERSION;
+const VERSION = 'gs-v25', STATIC = 'gs-static-' + VERSION, PAGES = 'gs-pages-' + VERSION;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== STATIC && k !== PAGES).map(k => caches.delete(k)))).then(() => self.clients.claim())));

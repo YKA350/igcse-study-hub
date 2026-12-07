@@ -132,8 +132,8 @@
   addEventListener('scroll', function () { if (sayEl && sayEl.classList.contains('on')) place(sayEl._for); }, { passive: true });
   function ev(k) { try { document.dispatchEvent(new CustomEvent('gs-bub', { detail: k })); } catch (e) {} }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-  var HI = ["Hi! I'm Bubbles 👋", "You've got this!", 'One chapter at a time 🫧', 'Small steps, big grades!', 'Take a break if you need one'];
-  var FUN = ['Did you drink water today? 💧', "I'm 100% bubble 🫧", 'Drag me around!', 'Tap me 5 times… if you dare'];
+  var HI = ["Hi! I'm Bubbles 👋", "You've got this!", "One chapter at a time 🫧", "Small steps, big grades!", "Take a break if you need one", "Even 10 minutes today counts ⏱️", "Mistakes are how your brain learns 🧠", "Future you will say thanks 🙌", "Progress beats perfect.", "Ready when you are!", "Look how far you've come! 🌟", "Stuck? Ask me a question above ⬆️", "Test yourself instead of rereading. It works better 🎯", "Wrong answers? Check the explanation, then retry tomorrow.", "Space it out: 20 minutes a day beats 2 hours the night before.", "Say it out loud like you're teaching a friend 🗣️", "Mix subjects in one session. It keeps your brain sharp.", "Flashcards you get wrong come back sooner. Trust the process 🃏", "Sleep helps memory stick. Don't skip it 😴", "Start with your weakest topic while you're fresh.", "Write the key words from memory, then check your notes ✍️", "Use the exam questions to practise real wording 📝", "Put your phone in another room for 25 minutes 📵", "Explain why, not just what. Examiners love 'because…'", "Do a quick quiz before bed, you'll remember more 🌙", "Read the question twice. Underline the command word!", "Check units and sig figs before you move on 🔢", "Set your exam date so I can plan your countdown 📅"];
+  var FUN = ["Did you drink water today? 💧", "I'm 100% bubble 🫧", "Drag me around!", "Tap me 5 times… if you dare", "Double tap me for a spin 🌀", "Pop quiz: how's your streak? 🔥", "I never sleep. I just float 😎", "Snack break? Brain food counts 🍎", "Stretch your shoulders. I'll wait 🧘", "High five! ✋", "I'm on bubble duty all day 🫧", "Shhh, I'm thinking about photosynthesis 🌿", "Achievements are fun. Go grab one 🏆", "Stand up and walk around for a minute 🚶"];
   var GOOD = ['Nailed it!', 'Yes! 🎉', 'Big brain!', 'Spot on!'], BAD = ['So close!', 'Nearly! Read the why', "Next one's yours"];
   function init() {
     if (!document.body) return;
@@ -181,7 +181,7 @@
           setTimeout(function () { b.classList.remove('reform'); }, 800); }, 1200); return; }
       if (taps.length === 2 && now - taps[0] < 380 && !reduce) { ev('spin'); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); setTimeout(function () { b.classList.remove('spin'); }, 850); say(pick(['Wheee! 🌀', 'Spin!', "I'm dizzy 😵‍💫"]), null, b); return; }
       if (taps.length === 3) { say('Careful, I might pop! 🫧', 'sad', b); return; }
-      var own = (b.getAttribute('data-hi') || '').split('|').filter(Boolean); say(pick(own.length && Math.random() < .6 ? own : HI.concat(FUN)), 'yay', b);
+      var own = (b.getAttribute('data-hi') || '').split('|').filter(Boolean); var pool = own.length && Math.random() < .5 ? own : HI.concat(FUN), line = pick(pool), tries = 0; while (line === window.__gsLast && tries++ < 6) line = pick(pool); window.__gsLast = line; say(line, 'yay', b);
     }
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.bub'); if (!b) return; e.preventDefault(); if (dragged) { dragged = false; return; } act(b); });
     document.addEventListener('keydown', function (e) { var b = e.target.closest && e.target.closest('.bub'); if (!b || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); act(b); });
