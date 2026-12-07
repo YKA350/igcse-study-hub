@@ -388,6 +388,7 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0; 
 .dash { display: grid; gap: 20px; margin-bottom: 24px; } .dash h2 { margin: 0; font: 900 20px var(--font); } .dash .sub { color: var(--muted); font-size: 14px; }
 .dl1 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; } .dl1 .btn { cursor: pointer; border: 0; }
 .xp { background: var(--soft); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 900; font-size: 14px; }
+.dsug { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 12px 14px; border-radius: 18px; background: var(--soft); } .dsb { font-size: 26px; animation: bob 4s ease-in-out infinite; } .dst { flex: 1 1 200px; min-width: 0; font-size: 14px; } .dst b { display: block; color: var(--muted); font: 800 12px var(--font); text-transform: uppercase; letter-spacing: .04em; }
 .dweek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; text-align: center; }
 .dwk small { display: block; color: var(--muted); font-weight: 800; margin-bottom: 6px; } .dwk span { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 50%; background: var(--soft); width: 40px; margin: 0 auto; font-size: 18px; transition: transform .25s cubic-bezier(.3,1.6,.5,1), background .25s; }
 .dwk.on span { background: var(--streak-bg); } .dwk.today span { outline: 2px dashed var(--accent, #6C4CF1); outline-offset: 2px; } .dwk:hover span { transform: scale(1.12); }
@@ -647,7 +648,7 @@ function header() {
     h.style.setProperty("--hero-bg", "linear-gradient(135deg, #6D5DD3 0%, #8E63D9 45%, #4A7BE0 100%)");
     h.style.setProperty("--hero-ink", "#4B3DB8"); h.style.setProperty("--on-c", "#fff");
     const my = MY(), nch = my.reduce((a, s) => a + DATA[s].ch.length, 0), nq = my.reduce((a, s) => a + Object.values(QUIZ[s]).reduce((b, v) => b + v.length, 0), 0);
-    h.innerHTML = `${blobs}${MASCOT}<h1 class="mega">${words(greeting())}<span class="serif">${words(tagline(), .25)}</span></h1>
+    h.innerHTML = `${blobs}${MASCOT.replace('data-hi="', 'data-hi="' + bubTips().map(x => x.text.replace(/[|"<&]/g, "")).join("|") + "|")}<h1 class="mega">${words(greeting())}<span class="serif">${words(tagline(), .25)}</span></h1>
       <p>Notes, slides, checklists and quizzes for every subject.</p>
       <div class="hstats"><span><b data-to="${my.length}">${my.length}</b> subject${my.length > 1 ? "s" : ""}</span><span>🔥 ${streakNow() ? `<b>${streakNow()}</b> day streak` : "Start a streak"}</span><span><b data-to="${nch}">${nch}</b> chapters</span>${nq ? `<span><b data-to="${nq}">${nq}</b> quiz questions</span>` : ""}</div>
       <div class="row"><label class="search" for="q"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Search all subjects" autocomplete="off"></label></div>`;
@@ -733,6 +734,22 @@ function unitSections(s, q, withSubjectHead) {
   return {html, shown};
 }
 
+/* Bubbles' study tips: ordered by what helps most right now */
+function bubTips() {
+  const my = MY(), p = load(acctKey("gsProg:"), {}), st = load(acctKey("gsStreak:"), {}), out = [], nm = s => DATA[s].name;
+  const wk = weakList().length; if (wk) out.push({text: `You have ${wk} weak spot${wk > 1 ? "s" : ""}. Get each right twice and they're gone!`, href: "#weak", label: "Practise weak spots"});
+  const left = examLeft(); if (left != null && left >= 0 && left <= 60) {
+    let pick = null; my.forEach(s => DATA[s].ch.forEach(c => { if (!pick && BEST[`${s}-${c.n}`] == null && (QUIZ[s][c.n] || []).length) pick = [s, c]; }));
+    out.push({text: `${left} day${left === 1 ? "" : "s"} to your exam!` + (pick ? ` Try the ${nm(pick[0])} Ch ${pick[1].n} quiz.` : " Keep practising every day."), href: pick ? `#${pick[0]}-quiz-${pick[1].n}` : "#weak", label: pick ? "Start that quiz" : "Practise"});
+  }
+  if (st.n && st.last !== dayN()) out.push({text: `Study today to keep your ${st.n} day streak going 🔥 A quick 5 minute quiz is enough.`, href: `#${my[0]}-quiz`, label: "Quick quiz"});
+  const sa = p.sa || {}; let low = null;
+  my.forEach(s => { const x = sa[s]; if (x && x.n >= 10) { const a = x.ok / x.n; if (!low || a < low[1]) low = [s, a]; } });
+  if (low && low[1] < .8) out.push({text: `${nm(low[0])} is your lowest at ${Math.round(low[1] * 100)}%. A few more quizzes will lift it!`, href: `#${low[0]}-quiz`, label: `Practise ${nm(low[0])}`});
+  const fresh = my.find(s => !(sa[s] && sa[s].n)); if (fresh) out.push({text: `You haven't tried ${nm(fresh)} questions yet. Give it a go!`, href: `#${fresh}-quiz`, label: `Try ${nm(fresh)}`});
+  if (!out.length) out.push({text: "You're on track! Pick a chapter and test yourself.", href: `#${my[0]}`, label: "Open " + nm(my[0])});
+  return out;
+}
 function dashHtml(part) {
   const my = MY(), p = load(acctKey("gsProg:"), {}), st = load(acctKey("gsStreak:"), {}), bx = load(acctKey("gsCards:"), {}), e = earned(), d0 = dayN();
   const studied = new Set(st.days || []); if (st.last && st.n) for (let i = 0; i < st.n; i++) studied.add(st.last - i);
@@ -748,7 +765,7 @@ function dashHtml(part) {
       <span class="dm"><span class="dl"><span>${tot ? `<b>${ans}</b> / ${tot}` : "Exam questions only"}</span><span>${sa.n ? "avg " + Math.round(sa.ok / sa.n * 100) + "%" : tot ? "not started" : ""}</span></span><span class="dbar"><i style="--w:${ap.toFixed(1)}%"></i></span></span>
       <span class="dm"><span class="dl"><span>${cards ? `<b>${known}</b> / ${cards} confident` : "No flashcards yet"}</span><span>${cards ? cards - seen + " new" : ""}</span></span><span class="dbar"><i style="--w:${kp.toFixed(1)}%"></i><i class="lt" style="--w:${sp.toFixed(1)}%"></i></span></span></a>`;
   }).join("");
-  const weekCard = `<div class="hcard dtop"><div class="dl1"><div><h2>This week</h2><div class="sub">${days} of 7 days · ${streakNow() ? streakNow() + " day streak" : "start a streak today"}</div></div><span class="xp">⚡ ${xp.toLocaleString()} XP</span></div><div class="dweek">${week}</div></div>`;
+  const weekCard = `<div class="hcard dtop"><div class="dl1"><div><h2>This week</h2><div class="sub">${days} of 7 days · ${streakNow() ? streakNow() + " day streak" : "start a streak today"}</div></div><span class="xp">⚡ ${xp.toLocaleString()} XP</span></div><div class="dweek">${week}</div>${(() => { const b = bubTips()[0]; return `<div class="dsug"><span class="dsb" aria-hidden="true">🫧</span><span class="dst"><b>Bubbles suggests</b>${esc(b.text)}</span><a class="btn primary" href="${b.href}">${esc(b.label)} →</a></div>`; })()}</div>`;
   const coursesCard = `<div class="hcard dcourses"><div class="dl1"><h2>${my.length} course${my.length > 1 ? "s" : ""}</h2><button class="btn" type="button" id="manageCourses">Manage courses</button></div>
     <div class="dhead"><span>Subject</span><span>Questions answered</span><span>Flashcards</span></div>${rows}</div>`;
   return part === "top" ? `<section class="dash">${weekCard}</section>` : `<div class="sline"><span>01</span><i></i><span>${my.length} chosen · change them in 🎯 My subjects</span></div><h2 class="sec-title big">Your <span class="serif">courses</span></h2><section class="dash">${coursesCard}</section>`;
