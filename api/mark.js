@@ -1,5 +1,5 @@
 // Vercel serverless function: AI marking of written exam answers.
-// Needs GROQ_API_KEY (free, console.groq.com) or ANTHROPIC_API_KEY in the Vercel environment variables.
+// Needs GROQ_API_KEY and/or CEREBRAS_API_KEY (free) or ANTHROPIC_API_KEY in the Vercel environment variables.
 const FIREBASE_KEY = "AIzaSyB_hcixGzbGWYpyf0-QC6sOhQgKe_628u0"; // public web key, used only to verify sign-in tokens
 const MODEL = "claude-haiku-5-5";
 const DAILY_LIMIT = 10;   // AI marks per student per day
@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({error: "POST only"});
   try {
     const {token, question, marks, scheme, answer} = req.body || {};
-    if (!process.env.GROQ_API_KEY && !process.env.ANTHROPIC_API_KEY) return res.status(500).json({error: "Answer checking is not set up yet."});
+    if (!require("./_llm").configured() && !process.env.ANTHROPIC_API_KEY) return res.status(500).json({error: "Answer checking is not set up yet."});
     const uid = token ? await uidFromToken(token) : null;
     if (!uid) return res.status(401).json({error: "Please sign in to check your answers."});
     if (typeof question !== "string" || !Array.isArray(scheme) || typeof answer !== "string") return res.status(400).json({error: "Bad request."});
@@ -74,24 +74,10 @@ Student answer:
 
 Reply with only JSON: {"points":[indices of mark scheme points the student earned],"feedback":"2-3 short sentences: what was good and the most important missing point"}`;
     let text = "";
-    if (process.env.GROQ_API_KEY) {
-      const models = [process.env.GROQ_MODEL, "openai/gpt-oss-20b", "llama-3.1-8b-instant", "openai/gpt-oss-120b", "llama-3.3-70b-versatile"].filter(Boolean);
-      let ok = false;
-      for (const mdl of models) {
-        let r;
-        try {
-          r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-            method: "POST", signal: AbortSignal.timeout(9000),
-            headers: {Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "content-type": "application/json"},
-            body: JSON.stringify({model: mdl, messages: [{role: "user", content: prompt}], max_tokens: mdl.startsWith("openai/") ? 900 : 300, temperature: 0.2, ...(mdl.startsWith("openai/") ? {reasoning_effort: "low"} : {})})
-          });
-        } catch (e) { continue; }          // timed out: try the next model
-        if (!r.ok) continue;               // busy (429), unknown model or error: try the next model
-        const j = await r.json();
-        text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
-        if (text.includes("{")) { ok = true; break; }
-      }
-      if (!ok) return res.status(502).json({error: "Checking is busy right now. Wait a minute and try again, or skip this question."});
+    if (require("./_llm").configured()) {
+      const out = await require("./_llm").callLLM(prompt, 300, "{");
+      if (!out.text) return res.status(502).json({error: "Checking is busy right now. Wait a minute and try again, or skip this question."});
+      text = out.text;
     } else {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",

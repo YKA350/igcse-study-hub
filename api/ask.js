@@ -1,4 +1,4 @@
-// Vercel serverless function: "Ask Bubbles" study questions. Uses GROQ_API_KEY (free at console.groq.com). Never uses the Gemini key, so marking keeps its quota.
+// Vercel serverless function: "Ask Bubbles" study questions. Uses GROQ_API_KEY, then CEREBRAS_API_KEY as backup (both free). Never uses the Gemini key, so marking keeps its quota.
 const FIREBASE_KEY = "AIzaSyB_hcixGzbGWYpyf0-QC6sOhQgKe_628u0"; // public web key, only verifies sign-in tokens
 const DAILY_LIMIT = 25, TOTAL_LIMIT = 800;
 const hits = new Map(); // best-effort per server instance
@@ -10,7 +10,7 @@ async function uidFromToken(token) {
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({error: "POST only"});
   try {
-    if (!process.env.GROQ_API_KEY) return res.status(500).json({error: "off"});
+    if (!require("./_llm").configured()) return res.status(500).json({error: "off"});
     const {token, question, context, subject} = req.body || {};
     const uid = token ? await uidFromToken(token) : null;
     if (!uid) return res.status(401).json({error: "Please sign in to ask Bubbles."});
@@ -27,17 +27,7 @@ Possibly useful notes from the site:
 - ${ctx || "(none)"}
 
 Student question: """${question.slice(0, 400)}"""`;
-    let text = "", why = "";
-    for (const mdl of [process.env.GROQ_MODEL, "openai/gpt-oss-20b", "llama-3.1-8b-instant", "openai/gpt-oss-120b", "llama-3.3-70b-versatile"].filter(Boolean)) {
-      let r;
-      try {
-        r = await fetch("https://api.groq.com/openai/v1/chat/completions", {method: "POST", signal: AbortSignal.timeout(9000), headers: {Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "content-type": "application/json"}, body: JSON.stringify({model: mdl, messages: [{role: "user", content: prompt}], max_tokens: mdl.startsWith("openai/") ? 900 : 350, temperature: 0.3, ...(mdl.startsWith("openai/") ? {reasoning_effort: "low"} : {})})});
-      } catch (e) { why = "timeout"; continue; }
-      if (!r.ok) { let m = ""; try { m = ((await r.json()).error || {}).message || ""; } catch (e) {} why = `Groq ${r.status} ${mdl}: ${m.slice(0, 90)}`; continue; }
-      const j = await r.json();
-      text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || "").trim();
-      if (text) break;
-    }
+    const {text, why} = await require("./_llm").callLLM(prompt, 350);
     if (!text) return res.status(502).json({error: "AI busy", detail: why});
     hits.set(uid, used + 1); hits.set("total", total + 1);
     res.status(200).json({answer: text.replace(/[*_`#]/g, "").slice(0, 900)});
