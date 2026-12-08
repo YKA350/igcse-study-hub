@@ -1,9 +1,9 @@
 // Vercel serverless function: AI marking of written exam answers.
-// Needs GEMINI_API_KEY (free, Google AI Studio) or ANTHROPIC_API_KEY in the Vercel environment variables.
+// Needs GROQ_API_KEY (free, console.groq.com) or ANTHROPIC_API_KEY in the Vercel environment variables.
 const FIREBASE_KEY = "AIzaSyB_hcixGzbGWYpyf0-QC6sOhQgKe_628u0"; // public web key, used only to verify sign-in tokens
 const MODEL = "claude-haiku-5-5";
 const DAILY_LIMIT = 10;   // AI marks per student per day
-const TOTAL_LIMIT = 900;  // all students together per day (protects the free Gemini quota)
+const TOTAL_LIMIT = 900;  // all students together per day (protects the free Groq quota)
 const hits = new Map();   // fallback only, if the Firestore counter cannot be reached
 const FS = "https://firestore.googleapis.com/v1/projects/studygcse-29350/databases/(default)/documents";
 const today = () => Math.floor((Date.now() + 4 * 3600000) / 86400000); // Dubai day number (Firestore rules use the same)
@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({error: "POST only"});
   try {
     const {token, question, marks, scheme, answer} = req.body || {};
-    if (!process.env.GEMINI_API_KEY && !process.env.ANTHROPIC_API_KEY) return res.status(500).json({error: "Answer checking is not set up yet."});
+    if (!process.env.GROQ_API_KEY && !process.env.ANTHROPIC_API_KEY) return res.status(500).json({error: "Answer checking is not set up yet."});
     const uid = token ? await uidFromToken(token) : null;
     if (!uid) return res.status(401).json({error: "Please sign in to check your answers."});
     if (typeof question !== "string" || !Array.isArray(scheme) || typeof answer !== "string") return res.status(400).json({error: "Bad request."});
@@ -74,22 +74,22 @@ Student answer:
 
 Reply with only JSON: {"points":[indices of mark scheme points the student earned],"feedback":"2-3 short sentences: what was good and the most important missing point"}`;
     let text = "";
-    if (process.env.GEMINI_API_KEY) {
-      const models = [process.env.GEMINI_MODEL, "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash"].filter(Boolean);
+    if (process.env.GROQ_API_KEY) {
+      const models = [process.env.GROQ_MODEL, "openai/gpt-oss-20b", "llama-3.1-8b-instant", "openai/gpt-oss-120b", "llama-3.3-70b-versatile"].filter(Boolean);
       let ok = false;
       for (const mdl of models) {
         let r;
         try {
-          r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent`, {
+          r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST", signal: AbortSignal.timeout(9000),
-            headers: {"x-goog-api-key": process.env.GEMINI_API_KEY, "content-type": "application/json"},
-            body: JSON.stringify({contents: [{parts: [{text: prompt}]}], generationConfig: {responseMimeType: "application/json", maxOutputTokens: 300, temperature: 0.2}})
+            headers: {Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "content-type": "application/json"},
+            body: JSON.stringify({model: mdl, messages: [{role: "user", content: prompt}], max_tokens: mdl.startsWith("openai/") ? 900 : 300, temperature: 0.2, ...(mdl.startsWith("openai/") ? {reasoning_effort: "low"} : {})})
           });
         } catch (e) { continue; }          // timed out: try the next model
-        if (!r.ok) continue;               // busy (429), unknown model (404/400) or error: try the next model
+        if (!r.ok) continue;               // busy (429), unknown model or error: try the next model
         const j = await r.json();
-        text = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0].text) || "";
-        if (text) { ok = true; break; }
+        text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+        if (text.includes("{")) { ok = true; break; }
       }
       if (!ok) return res.status(502).json({error: "Checking is busy right now. Wait a minute and try again, or skip this question."});
     } else {
