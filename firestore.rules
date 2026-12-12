@@ -18,5 +18,27 @@ service cloud.firestore {
       allow update: if request.auth != null && request.auth.uid == uid && resource.data.hidden == false && okReview();
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
+      // ---- Support chat (our own live chat). Only the person and the admin can read a conversation. ----
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'yusufkhateeb.13@gmail.com' && request.auth.token.email_verified == true;
+    }
+    function okConv() {
+      return request.resource.data.keys().hasOnly(['name', 'email', 'site', 'updated', 'last', 'lastFrom', 'adminUnread', 'userUnread'])
+        && (!('last' in request.resource.data) || (request.resource.data.last is string && request.resource.data.last.size() <= 140));
+    }
+    match /support/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create, update: if request.auth != null && (request.auth.uid == uid || isAdmin()) && okConv();
+      allow delete: if isAdmin();
+      match /msgs/{m} {
+        allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+        allow create: if request.auth != null
+          && request.resource.data.keys().hasOnly(['from', 'text', 'at'])
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+          && request.resource.data.at == request.time
+          && ((request.auth.uid == uid && request.resource.data.from == 'user') || (isAdmin() && request.resource.data.from == 'admin'));
+        allow delete: if isAdmin();
+      }
+    }
   }
 }
