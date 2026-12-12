@@ -28,7 +28,7 @@ const CSS = `
 .sc-time.me{align-self:flex-end}
 .sc-day{align-self:center;font-size:11.5px;opacity:.6;margin:6px 0}
 .sc-foot{display:flex;gap:8px;padding:10px;border-top:1px solid var(--sc-line);background:var(--sc-bg)}
-.sc-in{flex:1;resize:none;border:1px solid var(--sc-line);background:var(--sc-panel);color:var(--sc-ink);border-radius:16px;padding:10px 13px;font:inherit;font-size:15px;max-height:120px;min-height:42px;outline:none}
+.sc-in{flex:1;resize:none;overflow-y:hidden;border:1px solid var(--sc-line);background:var(--sc-panel);color:var(--sc-ink);border-radius:16px;padding:10px 13px;font:inherit;font-size:15px;max-height:120px;min-height:42px;outline:none}
 .sc-in:focus{border-color:var(--sc-acc)}
 .sc-send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--sc-acc);color:var(--sc-acc-ink);cursor:pointer;display:grid;place-items:center}
 .sc-send:disabled{opacity:.45;cursor:default}
@@ -131,7 +131,7 @@ export function createSupportChat(o) {
     }
   }
 
-  const fit = () => { input.style.height = 'auto'; input.style.height = Math.min(120, input.scrollHeight) + 'px'; send.disabled = !input.value.trim(); };
+  const fit = () => { input.style.height = 'auto'; const h = input.scrollHeight; input.style.height = Math.min(120, h) + 'px'; input.style.overflowY = h > 120 ? 'auto' : 'hidden'; send.disabled = !input.value.trim(); };
   input.addEventListener('input', fit);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value.trim(); if (!v || !user) return; input.value = ''; fit(); sendMsg(v); });
