@@ -105,8 +105,9 @@ export function createSupportChat(o) {
     const conv = F.doc(F.db, 'support', user.uid);
     unsubConv = F.onSnapshot(conv, (s) => {
       const n = s.exists() ? s.data().userUnread || 0 : 0;
+      root.dataset.unread = n; // shows on the page element, handy when checking
       if (isOpen && n) markRead(); else o.onUnread?.(n);
-    }, () => {});
+    }, (e) => { root.dataset.err = e.code || e.message; });
     // The message list is only loaded once the chat has been opened.
     if (isOpen) listen();
   }
@@ -147,9 +148,10 @@ export function createSupportChat(o) {
   function close() {
     if (!isOpen) return; isOpen = false;
     root.classList.remove('open'); root.setAttribute('aria-hidden', 'true');
-    lastFocus?.focus?.();
+    if (root.contains(document.activeElement)) document.activeElement.blur();
+    if (lastFocus && lastFocus.offsetParent !== null) lastFocus.focus?.();
   }
-  function setUser(u) { const same = (u?.uid || null) === (user?.uid || null); user = u || null; if (!same) watch(); else render(); }
+  function setUser(u) { root.dataset.user = u?.uid ? 'yes' : 'no'; const same = (u?.uid || null) === (user?.uid || null); user = u || null; if (!same) watch(); else render(); }
   render();
   return { open, close, setUser, destroy() { unsubMsgs?.(); unsubConv?.(); root.remove(); } };
 }
