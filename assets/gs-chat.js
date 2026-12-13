@@ -11,10 +11,10 @@ export const ready = (async () => {
   chat = createSupportChat({
     site: "GCSE Study",
     logo: "/assets/icons/icon-192.png",
-    replyNote: "We usually reply within a day",
-    greeting: (n) => `Hi${n ? " " + n : ""}! Ask us anything about GCSE Study, and we'll reply right here.`,
+    greeting: (n) => `Hi${n ? " " + n : ""}! I'm the GCSE Study assistant. Ask me anything about the site, or tap "Talk to a person" to message our team.`,
     theme: { bg: "var(--bg,#F5F3FF)", panel: "var(--panel,#fff)", head: "var(--accent,#6D5DD3)", headInk: "var(--on-c,#fff)", ink: "var(--ink,#1E1B3A)", line: "var(--line,#E7E4F5)", acc: "var(--accent,#6D5DD3)", accInk: "var(--on-c,#fff)", font: "var(--font,Nunito,system-ui,sans-serif)" },
     fs: { db: fs.getFirestore(app), doc: fs.doc, collection: fs.collection, setDoc: fs.setDoc, addDoc: fs.addDoc, onSnapshot: fs.onSnapshot, query: fs.query, orderBy: fs.orderBy, limit: fs.limit, serverTimestamp: fs.serverTimestamp, increment: fs.increment },
+    bot: { url: "/api/support-bot", token: () => getAuth(app).currentUser?.getIdToken() },
     onSignIn: () => { location.href = "/login"; },
     onUnread: (n) => {
       document.querySelectorAll("#talkUs, [data-chat]").forEach((b) => b.classList.toggle("has-reply", n > 0));
