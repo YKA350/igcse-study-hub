@@ -73,6 +73,21 @@ const CSS = `
 .sc-send:disabled{opacity:.35;cursor:default}
 .sc-send svg{width:22px;height:22px}
 .sc-gate{margin:auto;text-align:center;padding:24px;display:grid;gap:12px;justify-items:center}
+.sc-back{margin-left:-6px}
+.sc-root [hidden]{display:none!important}
+.sc-past{align-self:center;margin:2px 0 4px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--sc-line);background:var(--sc-bg);color:var(--sc-ink);font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer}
+.sc-past:hover,.sc-past:focus-visible{background:var(--sc-panel);outline:none}
+.sc-past svg{width:15px;height:15px;opacity:.7}
+.sc-hl{display:grid;gap:8px}
+.sc-hi{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:1px solid var(--sc-line);background:var(--sc-bg);color:var(--sc-ink);font:inherit;padding:11px 13px;border-radius:12px;cursor:pointer}
+.sc-hi:hover,.sc-hi:focus-visible{background:var(--sc-panel);outline:none}
+.sc-hi b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-hi time{font-size:11.5px;opacity:.6;white-space:nowrap}
+.sc-hi span{grid-column:1/-1;font-size:12.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-hi em{grid-column:1/-1;font-style:normal;font-size:11.5px;opacity:.6}
+.sc-hh{font-size:12.5px;opacity:.65;margin:2px 2px 4px}
+.sc-ro{align-self:stretch;margin:14px 0 4px;text-align:center;display:grid;gap:8px;justify-items:center;font-size:12.5px}
+.sc-ro span{opacity:.65}
 .sc-err{font-size:12.5px;color:#e5484d;padding:0 14px 6px}
 @media (prefers-reduced-motion:reduce){.sc-typing i{animation:none}}
 `;
@@ -85,6 +100,8 @@ const ICON = {
   min: svg('<path d="M5 12h14"/>'),
   end: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
   trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+  back: svg('<path d="m15 18-6-6 6-6"/>'),
+  hist: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'),
   person: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
 };
 const ONLINE_MS = 3 * 60 * 1000; // the inbox checks in every minute while the team is available
@@ -107,6 +124,7 @@ export function createSupportChat(o) {
   for (const [k, v] of Object.entries({ bg: t.bg, panel: t.panel, head: t.head, 'head-ink': t.headInk, ink: t.ink, line: t.line, acc: t.acc, 'acc-ink': t.accInk, font: t.font })) root.style.setProperty('--sc-' + k, v);
   root.innerHTML = `
     <div class="sc-head">
+      <button class="sc-ib sc-back" type="button" aria-label="Back to your chat" hidden>${ICON.back}</button>
       <div class="sc-av">${o.logo ? `<img src="${esc(o.logo)}" alt="">` : ''}<i></i></div>
       <div class="sc-hd"><div class="sc-title">${esc(o.site)}</div><div class="sc-st"></div></div>
       <button class="sc-ib sc-more" type="button" aria-label="Chat options" aria-haspopup="menu" aria-expanded="false">${ICON.dots}</button>
@@ -120,10 +138,11 @@ export function createSupportChat(o) {
       <button class="sc-send" type="submit" aria-label="Send" disabled>${ICON.send}</button></form>`;
   document.body.appendChild(root);
   const $ = (s) => root.querySelector(s);
-  const body = $('.sc-body'), form = $('.sc-foot'), input = $('.sc-in'), send = $('.sc-send'), err = $('.sc-err'), menu = $('.sc-menu'), more = $('.sc-more'), queueBar = $('.sc-queue');
+  const body = $('.sc-body'), form = $('.sc-foot'), input = $('.sc-in'), send = $('.sc-send'), err = $('.sc-err'), menu = $('.sc-menu'), more = $('.sc-more'), queueBar = $('.sc-queue'), backBtn = $('.sc-back');
 
   let user = null, msgs = [], unsubs = [], unsubMsgs = null, isOpen = false, lastFocus = null;
   let mode = 'bot', teamOnline = false, thinking = false, thread = 0, delAsk = false, vote = 0, voted = false, queue = {};
+  let view = 'chat'; // 'chat' = the current chat, 'list' = previous chats, a number = one previous chat
   const hasBot = !!o.bot?.url;
 
   const fmtTime = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -134,14 +153,35 @@ export function createSupportChat(o) {
     return 1 + Object.values(queue).filter((v) => v < mine).length;
   };
 
+  // previous chats: every finished chat before the current one, newest first
+  const pastChats = () => {
+    const by = new Map();
+    for (const m of msgs) { const k = m.t || 0; if (k >= thread) continue; if (!by.has(k)) by.set(k, []); by.get(k).push(m); }
+    return [...by.entries()].map(([t, ms]) => {
+      const said = ms.filter((m) => m.kind !== 'rating');
+      const first = said.find((m) => m.from === 'user') || said[0];
+      const last = said[said.length - 1];
+      const rate = ms.find((m) => m.kind === 'rating');
+      const at = (m) => (m?.at?.toDate ? m.at.toDate() : new Date());
+      return { t, first, last, n: said.length, rate, start: at(said[0] || ms[0]), end: at(last || ms[ms.length - 1]), team: said.some((m) => m.from === 'admin') };
+    }).filter((c) => c.n).sort((a, b) => b.t - a.t);
+  };
+  let drawn = null; // which view is on screen, so a redraw of the same view keeps its scroll
+  const go = (v) => { view = v; closeMenu(); render(); };
+
   function drawHead() {
     $('.sc-av i').classList.toggle('on', teamOnline);
     $('.sc-st').textContent = teamOnline ? 'Online now' : hasBot ? 'Away · we reply within 24 hours' : 'We reply within 24 hours';
     const n = inLine();
     queueBar.classList.toggle('on', n > 0);
     queueBar.innerHTML = n ? (n === 1 ? `<b>1</b> You're next in line. ${teamOnline ? 'Someone will be with you shortly.' : 'We\'ll reply within 24 hours.'}` : `<b>${n}</b> You are number ${n} in line.`) : '';
-    menu.innerHTML = user ? `${hasBot && mode === 'bot' ? `<button role="menuitem" data-m="person">${ICON.person} Talk to a person</button>` : ''}
-      ${mode !== 'ended' && msgs.some((m) => (m.t || 0) === thread) ? `<button role="menuitem" data-m="end">${ICON.end} End this chat</button>` : ''}
+    const past = user ? pastChats().length : 0;
+    backBtn.hidden = view === 'chat';
+    $('.sc-av').hidden = view !== 'chat';
+    $('.sc-title').textContent = view === 'list' ? 'Previous chats' : typeof view === 'number' ? 'Previous chat' : o.site;
+    if (view !== 'chat') { $('.sc-st').textContent = view === 'list' ? `${past} chat${past === 1 ? '' : 's'}` : o.site; queueBar.classList.remove('on'); }
+    menu.innerHTML = user ? `${past && view !== 'list' ? `<button role="menuitem" data-m="past">${ICON.hist} Previous chats (${past})</button>` : ''}${view !== 'chat' ? `<button role="menuitem" data-m="cur">${ICON.back} Back to your chat</button>` : ''}${view === 'chat' && hasBot && mode === 'bot' ? `<button role="menuitem" data-m="person">${ICON.person} Talk to a person</button>` : ''}
+      ${view === 'chat' && mode !== 'ended' && msgs.some((m) => (m.t || 0) === thread) ? `<button role="menuitem" data-m="end">${ICON.end} End this chat</button>` : ''}
       <button role="menuitem" data-m="del" class="warn">${ICON.trash} ${delAsk ? 'Tap again to delete everything' : 'Delete chat history'}</button>` : '';
     more.hidden = !user;
   }
@@ -154,7 +194,9 @@ export function createSupportChat(o) {
       body.querySelector('.sc-btn')?.addEventListener('click', () => { close(); o.onSignIn(); });
       return;
     }
-    form.hidden = false;
+    form.hidden = view !== 'chat';
+    if (view === 'list') return drawList();
+    if (typeof view === 'number') return drawPast(view);
     const name = (user.displayName || '').split(' ')[0];
     const them = (from) => (from === 'bot' ? 'Assistant' : team);
     let html = '', day = '', prev = '';
@@ -165,6 +207,8 @@ export function createSupportChat(o) {
         <div class="sc-col">${me ? '' : `<div class="sc-name">${esc(them(from))}</div>`}<div class="sc-b${pending ? ' pending' : ''}">${esc(text)}</div>${d ? `<div class="sc-time">${pending ? 'Sending…' : fmtTime(d)}</div>` : ''}</div></div>`;
     };
     const shown = msgs.filter((m) => (m.t || 0) === thread && m.kind !== 'rating');
+    const nPast = pastChats().length;
+    if (nPast) html += `<button class="sc-past" type="button" data-a="past">${ICON.hist} Previous chats (${nPast})</button>`;
     html += `<div class="sc-sys">${shown.length ? 'Chat started' : 'Start a chat'}</div>`;
     html += row('bot', o.greeting ? o.greeting(name) : `Hi${name ? ' ' + name : ''}! How can we help?`, null);
     for (const m of shown) {
@@ -186,6 +230,7 @@ export function createSupportChat(o) {
     body.innerHTML = html;
     body.querySelectorAll('[data-a="person"]').forEach((b) => b.addEventListener('click', () => handOff(true)));
     body.querySelectorAll('[data-a="new"]').forEach((b) => b.addEventListener('click', () => newChat()));
+    body.querySelector('[data-a="past"]')?.addEventListener('click', () => go('list'));
     body.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => {
       vote = +b.dataset.v;
       body.querySelectorAll('[data-v]').forEach((x) => { const on = +x.dataset.v === vote; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
@@ -193,12 +238,44 @@ export function createSupportChat(o) {
       if (!body.querySelector('[data-a="rate"]')) { ta.insertAdjacentHTML('afterend', '<button class="sc-btn" type="button" data-a="rate">Send feedback</button>'); body.querySelector('[data-a="rate"]').addEventListener('click', sendRating); }
     }));
     body.querySelector('[data-a="rate"]')?.addEventListener('click', sendRating);
-    body.scrollTop = body.scrollHeight;
+    body.scrollTop = body.scrollHeight; drawn = 'chat';
+  }
+
+  function drawList() {
+    const list = pastChats();
+    const when = (d) => { const day = fmtDay(d); return day === 'Today' || day === 'Yesterday' ? `${day}, ${fmtTime(d)}` : day; };
+    const keep = body.scrollTop;
+    body.innerHTML = list.length
+      ? `<div class="sc-hh">Tap a chat to read it again.</div><div class="sc-hl">${list.map((c) => `<button class="sc-hi" type="button" data-t="${c.t}">
+          <b>${esc(c.first?.text || 'Chat')}</b><time>${when(c.end)}</time>
+          <span>${c.last && c.last !== c.first ? (c.last.from === 'user' ? 'You: ' : c.last.from === 'bot' ? 'Assistant: ' : esc(team) + ': ') + esc(c.last.text) : '&nbsp;'}</span>
+          <em>${c.n} message${c.n === 1 ? '' : 's'}${c.team ? ' · answered by ' + esc(team) : ''}${c.rate ? ' · ' + ((c.rate.stars || 0) >= 3 ? '👍' : '👎') : ''}</em></button>`).join('')}</div>`
+      : `<div class="sc-gate"><b>No previous chats</b><span style="opacity:.75">When you end a chat or start a new one, it shows here.</span></div>`;
+    body.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => go(+b.dataset.t)));
+    body.scrollTop = drawn === view ? keep : 0; drawn = view;
+  }
+  function drawPast(t) {
+    const c = pastChats().find((x) => x.t === t); if (!c) return go('list');
+    let html = `<div class="sc-sys">${fmtDay(c.start)}, ${fmtTime(c.start)}</div>`, prev = '', day = fmtDay(c.start);
+    for (const m of msgs.filter((x) => (x.t || 0) === t)) {
+      const d = m.at?.toDate ? m.at.toDate() : new Date();
+      if (m.kind === 'rating') { html += `<div class="sc-sys">You rated this chat ${(m.stars || 0) >= 3 ? '👍' : '👎'}</div>`; prev = ''; continue; }
+      const dk = fmtDay(d); if (dk !== day) { day = dk; html += `<div class="sc-sys">${dk}</div>`; prev = ''; }
+      const me = m.from === 'user', cont = prev === m.from; prev = m.from;
+      html += `<div class="sc-row${me ? ' me' : ''}${cont ? ' cont' : ''}">${me ? '' : `<img class="sc-ma" src="${esc(o.logo || '')}" alt="">`}
+        <div class="sc-col">${me ? '' : `<div class="sc-name">${esc(m.from === 'bot' ? 'Assistant' : team)}</div>`}<div class="sc-b">${esc(m.text)}</div><div class="sc-time">${fmtTime(d)}</div></div></div>`;
+    }
+    const keep = body.scrollTop;
+    html += `<div class="sc-ro"><span>This chat has ended</span><button class="sc-btn" type="button" data-a="cur">Back to your chat</button><button class="sc-link" type="button" data-a="list">All previous chats</button></div>`;
+    body.innerHTML = html;
+    body.querySelector('[data-a="cur"]').addEventListener('click', () => go('chat'));
+    body.querySelector('[data-a="list"]').addEventListener('click', () => go('list'));
+    body.scrollTop = drawn === view ? keep : 0; drawn = view;
   }
 
   function stopAll() { unsubs.forEach((u) => u()); unsubs = []; unsubMsgs?.(); unsubMsgs = null; }
   function watch() {
-    stopAll(); msgs = []; mode = 'bot'; thread = 0; queue = {};
+    stopAll(); msgs = []; mode = 'bot'; thread = 0; queue = {}; view = 'chat';
     if (!user) { o.onUnread?.(0); render(); return; }
     unsubs.push(F.onSnapshot(F.doc(F.db, 'support', user.uid), (s) => {
       const d = s.exists() ? s.data() : {};
@@ -224,8 +301,8 @@ export function createSupportChat(o) {
   }
   function listen() {
     if (unsubMsgs || !user) return;
-    const q = F.query(F.collection(F.db, 'support', user.uid, 'msgs'), F.orderBy('at', 'asc'), F.limit(300));
-    unsubMsgs = F.onSnapshot(q, { includeMetadataChanges: true }, (s) => { msgs = s.docs.map((d) => ({ ...d.data({ serverTimestamps: 'estimate' }), pending: d.metadata.hasPendingWrites })); render(); }, () => {});
+    const q = F.query(F.collection(F.db, 'support', user.uid, 'msgs'), F.orderBy('at', 'desc'), F.limit(600)); // newest 600, so long histories still show the latest chats
+    unsubMsgs = F.onSnapshot(q, { includeMetadataChanges: true }, (s) => { msgs = s.docs.map((d) => ({ ...d.data({ serverTimestamps: 'estimate' }), pending: d.metadata.hasPendingWrites })).reverse(); render(); }, () => {});
   }
   function markRead() { if (user) F.setDoc(F.doc(F.db, 'support', user.uid), { userUnread: 0 }, { merge: true }).catch(() => {}); o.onUnread?.(0); }
 
@@ -298,7 +375,7 @@ export function createSupportChat(o) {
     } catch {}
   }
   async function newChat(quiet) {
-    thread += 1; mode = 'bot'; vote = 0; voted = false;
+    thread += 1; mode = 'bot'; vote = 0; voted = false; view = 'chat';
     if (!quiet) render();
     try { await F.setDoc(convRef(), { ...base(), thread, mode: 'bot', last: 'Started a new chat', lastFrom: 'user', userUnread: 0 }, { merge: true }); } catch {}
     if (!quiet) input.focus();
@@ -316,7 +393,7 @@ export function createSupportChat(o) {
         await b.commit();
       }
       await F.deleteDoc(convRef());
-      thread = 0; mode = 'bot'; msgs = [];
+      thread = 0; mode = 'bot'; msgs = []; view = 'chat';
     } catch { err.textContent = 'The chat couldn\'t be deleted. Try again.'; err.hidden = false; }
     render();
   }
@@ -330,7 +407,10 @@ export function createSupportChat(o) {
     closeMenu();
     if (b.dataset.m === 'end') endChat();
     if (b.dataset.m === 'person') handOff(true);
+    if (b.dataset.m === 'past') go('list');
+    if (b.dataset.m === 'cur') go('chat');
   });
+  backBtn.addEventListener('click', () => go(typeof view === 'number' ? 'list' : 'chat'));
   root.addEventListener('click', (e) => { if (!menu.contains(e.target) && !more.contains(e.target)) closeMenu(); });
 
   const fit = () => { input.style.height = 'auto'; const h = input.scrollHeight; input.style.height = Math.min(120, h) + 'px'; input.style.overflowY = h > 120 ? 'auto' : 'hidden'; send.disabled = !input.value.trim(); };
@@ -338,7 +418,7 @@ export function createSupportChat(o) {
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value.trim(); if (!v || !user || thinking) return; input.value = ''; fit(); sendMsg(v); });
   $('.sc-x').addEventListener('click', () => close());
-  root.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (menu.classList.contains('open')) { closeMenu(); more.focus(); } else close(); } });
+  root.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (menu.classList.contains('open')) { closeMenu(); more.focus(); } else if (view !== 'chat') go(typeof view === 'number' ? 'list' : 'chat'); else close(); } });
 
   function open() {
     if (isOpen) return; isOpen = true; lastFocus = document.activeElement;
