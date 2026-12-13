@@ -44,6 +44,20 @@ const CSS = `
 .sc-send svg{width:20px;height:20px}
 .sc-gate{margin:auto;text-align:center;padding:24px;display:grid;gap:12px;justify-items:center}
 .sc-btn{border:0;background:var(--sc-acc);color:var(--sc-acc-ink);font:inherit;font-weight:800;padding:11px 20px;border-radius:999px;cursor:pointer}
+.sc-end{display:flex;gap:14px;justify-content:center;margin:10px 0 2px;font-size:12.5px}
+.sc-end button{background:transparent;border:0;color:var(--sc-ink);opacity:.7;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px}
+.sc-end button:hover,.sc-end button:focus-visible{opacity:1;outline:none}
+.sc-end button.warn{color:#ff8a8a;opacity:1}
+.sc-rate{align-self:stretch;background:var(--sc-panel);border-radius:18px;padding:14px;display:grid;gap:10px;margin-top:6px}
+.sc-rate b{font-size:15px}
+.sc-stars{display:flex;gap:6px}
+.sc-stars button{background:transparent;border:0;font-size:30px;line-height:1;cursor:pointer;color:var(--sc-line);padding:2px}
+.sc-stars button.on{color:#f5b301}
+.sc-stars button:focus-visible{outline:2px solid var(--sc-acc);border-radius:6px}
+.sc-rate textarea{resize:none;border:1px solid var(--sc-line);background:var(--sc-bg);color:var(--sc-ink);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;min-height:56px;outline:none}
+.sc-rate .row{display:flex;gap:8px;justify-content:flex-end}
+.sc-ghost{background:transparent;border:1px solid var(--sc-line);color:var(--sc-ink);font:inherit;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer}
+.sc-thanks{align-self:center;text-align:center;font-size:13px;opacity:.8;margin:4px 0}
 .sc-err{font-size:12.5px;color:#ff8a8a;padding:0 14px 8px}
 @media (prefers-reduced-motion:reduce){.sc-typing i{animation:none}}
 `;
@@ -59,7 +73,7 @@ const ONLINE_MS = 3 * 60 * 1000; // the inbox checks in every minute while the t
  *   logo:        '/logo.svg'
  *   greeting:    (name) => 'Salaam ...' first message shown (not stored)
  *   theme:       { bg, panel, head, headInk, ink, line, acc, accInk, font }
- *   fs:          { db, doc, collection, setDoc, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, increment }
+ *   fs:          { db, doc, collection, setDoc, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, increment, getDocs, writeBatch, deleteDoc }
  *   bot:         { url: '/api/support-bot', token: () => Promise<idToken> }   leave out for no assistant
  *   onSignIn:    () => void   called when a signed-out visitor taps "Sign in"
  *   onUnread:    (n) => void  replies not read yet (for a dot on the site's chat button)
@@ -85,7 +99,7 @@ export function createSupportChat(o) {
   const body = $('.sc-body'), form = $('.sc-foot'), input = $('.sc-in'), send = $('.sc-send'), err = $('.sc-err');
 
   let user = null, msgs = [], unsubMsgs = null, unsubConv = null, unsubStatus = null, isOpen = false, lastFocus = null;
-  let mode = 'bot', teamOnline = false, thinking = false;
+  let mode = 'bot', teamOnline = false, thinking = false, thread = 0, delAsk = false, delTimer = null, rating = null, thanks = false;
   const hasBot = !!o.bot?.url;
 
   const fmtTime = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -108,7 +122,8 @@ export function createSupportChat(o) {
     const name = (user.displayName || '').split(' ')[0];
     let html = `<div class="sc-msg them">${esc(o.greeting ? o.greeting(name) : `Hi${name ? ' ' + name : ''}! How can we help?`)}</div>`;
     let day = '';
-    for (const m of msgs) {
+    const shown = msgs.filter((m) => (m.t || 0) === thread && m.kind !== 'rating'); // "Start a new chat" begins a fresh thread
+    for (const m of shown) {
       const d = m.at?.toDate ? m.at.toDate() : new Date();
       const dk = fmtDay(d); if (dk !== day) { day = dk; html += `<div class="sc-day">${dk}</div>`; }
       const me = m.from === 'user';
@@ -116,9 +131,21 @@ export function createSupportChat(o) {
       html += `<div class="sc-msg ${me ? 'me' : 'them'}${m.pending ? ' pending' : ''}">${esc(m.text)}</div><div class="sc-time${me ? ' me' : ''}">${m.pending ? 'Sending…' : who + fmtTime(d)}</div>`;
     }
     if (thinking) html += '<div class="sc-typing" aria-label="The assistant is typing"><i></i><i></i><i></i></div>';
-    if (hasBot && mode !== 'human' && !thinking) html += '<button class="sc-person" type="button">Talk to a person</button>';
+    if (thanks && !shown.length) html += '<div class="sc-thanks">Chat ended. Thanks for your feedback! Send a message any time to start a new chat.</div>';
+    if (rating) {
+      html += `<div class="sc-rate"><b>How did we do?</b><div class="sc-stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="${rating.stars === n}" aria-label="${n} star${n > 1 ? 's' : ''}" data-star="${n}" class="${n <= rating.stars ? 'on' : ''}">★</button>`).join('')}</div>
+        <textarea maxlength="500" placeholder="Anything we could do better? (optional)" aria-label="Your comment">${esc(rating.comment)}</textarea>
+        <div class="row"><button type="button" class="sc-ghost" data-a="skip">Skip</button><button type="button" class="sc-btn" data-a="rate">Send</button></div></div>`;
+    } else if (hasBot && mode !== 'human' && !thinking) html += '<button class="sc-person" type="button">Talk to a person</button>';
+    if (!thinking && !rating && (shown.length || msgs.length)) html += `<div class="sc-end">${shown.length ? '<button type="button" data-a="end">End chat</button>' : ''}<button type="button" data-a="del" class="${delAsk ? 'warn' : ''}">${delAsk ? 'Tap again to delete everything' : 'Delete chat'}</button></div>`;
     body.innerHTML = html;
     body.querySelector('.sc-person')?.addEventListener('click', () => handOff(true));
+    body.querySelector('[data-a="end"]')?.addEventListener('click', () => { rating = { stars: 0, comment: '' }; render(); body.querySelector('[data-star]')?.focus(); });
+    body.querySelectorAll('[data-star]').forEach((b) => b.addEventListener('click', () => { rating.comment = body.querySelector('.sc-rate textarea').value; rating.stars = +b.dataset.star; render(); }));
+    body.querySelector('.sc-rate textarea')?.addEventListener('input', (e) => { rating.comment = e.target.value; });
+    body.querySelector('[data-a="skip"]')?.addEventListener('click', () => endChat(false));
+    body.querySelector('[data-a="rate"]')?.addEventListener('click', () => endChat(true));
+    body.querySelector('[data-a="del"]')?.addEventListener('click', deleteChat);
     body.scrollTop = body.scrollHeight;
   }
 
@@ -128,6 +155,7 @@ export function createSupportChat(o) {
     unsubConv = F.onSnapshot(F.doc(F.db, 'support', user.uid), (s) => {
       const d = s.exists() ? s.data() : {};
       mode = d.mode === 'human' ? 'human' : 'bot';
+      thread = d.thread || 0;
       const n = d.userUnread || 0;
       root.dataset.unread = n;
       if (isOpen && n) markRead(); else o.onUnread?.(n);
@@ -149,10 +177,44 @@ export function createSupportChat(o) {
   function markRead() { if (user) F.setDoc(F.doc(F.db, 'support', user.uid), { userUnread: 0 }, { merge: true }).catch(() => {}); o.onUnread?.(0); }
 
   const convRef = () => F.doc(F.db, 'support', user.uid);
-  const addMsg = (from, text) => F.addDoc(F.collection(F.db, 'support', user.uid, 'msgs'), { from, text, at: F.serverTimestamp() });
+  const addMsg = (from, text, extra) => F.addDoc(F.collection(F.db, 'support', user.uid, 'msgs'), { from, text, at: F.serverTimestamp(), t: thread, ...(extra || {}) });
+
+  // End chat: ask how it went (stars + comment), then the next message starts a fresh chat.
+  async function endChat(send) {
+    const r = rating; rating = null;
+    if (send && r.stars) {
+      const text = `${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)} Rated this chat ${r.stars}/5${r.comment.trim() ? ': ' + r.comment.trim().slice(0, 500) : ''}`;
+      try { await addMsg('user', text, { kind: 'rating', stars: r.stars }); } catch {}
+    }
+    thanks = true;
+    await newChat(send && r.stars ? `Rated ${r.stars}/5` : 'Ended the chat');
+  }
+
+  // Start a new chat: the old messages stay with the team, but this screen starts fresh with the assistant.
+  async function newChat(last = 'Started a new chat') {
+    thread += 1; mode = 'bot'; render();
+    try { await F.setDoc(convRef(), { name: user.displayName || '', email: user.email || '', site: o.site, thread, mode: 'bot', updated: F.serverTimestamp(), last, lastFrom: 'user', userUnread: 0 }, { merge: true }); } catch {}
+    input.focus();
+  }
+  // Delete chat: removes every message for good (for the team too). Asks twice.
+  async function deleteChat() {
+    if (!delAsk) { delAsk = true; render(); clearTimeout(delTimer); delTimer = setTimeout(() => { delAsk = false; render(); }, 4000); return; }
+    delAsk = false; clearTimeout(delTimer);
+    try {
+      const snap = await F.getDocs(F.collection(F.db, 'support', user.uid, 'msgs'));
+      for (let i = 0; i < snap.docs.length; i += 400) {
+        const b = F.writeBatch(F.db);
+        snap.docs.slice(i, i + 400).forEach((d) => b.delete(d.ref));
+        await b.commit();
+      }
+      await F.deleteDoc(convRef());
+      thread = 0; mode = 'bot'; msgs = [];
+    } catch { err.textContent = 'The chat couldn\'t be deleted. Try again.'; err.hidden = false; }
+    render();
+  }
 
   async function sendMsg(text) {
-    err.hidden = true;
+    err.hidden = true; thanks = false;
     try {
       await addMsg('user', text);
       const conv = { name: user.displayName || '', email: user.email || '', site: o.site, updated: F.serverTimestamp(), last: text.slice(0, 140), lastFrom: 'user', userUnread: 0 };
@@ -171,7 +233,7 @@ export function createSupportChat(o) {
     thinking = true; render();
     let reply = '', handoff = false;
     try {
-      const history = msgs.slice(-12).map((m) => ({ from: m.from, text: m.text }));
+      const history = msgs.filter((m) => (m.t || 0) === thread).slice(-12).map((m) => ({ from: m.from, text: m.text }));
       const r = await fetch(o.bot.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: await o.bot.token?.(), messages: history }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'busy');
