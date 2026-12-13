@@ -42,6 +42,12 @@ service cloud.firestore {
         allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
       }
     }
+    // the line for a person: each user may only add or remove their own place
+    match /supportMeta/queue {
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['w']) && request.resource.data.w.keys().hasOnly([request.auth.uid]);
+      allow update: if isAdmin() || (request.auth != null && request.resource.data.keys().hasOnly(['w'])
+        && request.resource.data.w.diff(resource.data.w).affectedKeys().hasOnly([request.auth.uid]));
+    }
     // the inbox says whether the team is online
     match /supportMeta/{d} {
       allow read: if request.auth != null;

@@ -12,8 +12,9 @@ export const ready = (async () => {
     site: "GCSE Study",
     logo: "/assets/icons/icon-192.png",
     greeting: (n) => `Hi${n ? " " + n : ""}! I'm the GCSE Study assistant. Ask me anything about the site, or tap "Talk to a person" to message our team.`,
-    theme: { bg: "var(--bg,#F5F3FF)", panel: "var(--panel,#fff)", head: "var(--accent,#6D5DD3)", headInk: "var(--on-c,#fff)", ink: "var(--ink,#1E1B3A)", line: "var(--line,#E7E4F5)", acc: "var(--accent,#6D5DD3)", accInk: "var(--on-c,#fff)", font: "var(--font,Nunito,system-ui,sans-serif)" },
-    fs: { db: fs.getFirestore(app), doc: fs.doc, collection: fs.collection, setDoc: fs.setDoc, addDoc: fs.addDoc, onSnapshot: fs.onSnapshot, query: fs.query, orderBy: fs.orderBy, limit: fs.limit, serverTimestamp: fs.serverTimestamp, increment: fs.increment, getDocs: fs.getDocs, writeBatch: fs.writeBatch, deleteDoc: fs.deleteDoc },
+    teamName: "GCSE Study team",
+    theme: { bg: "var(--panel,#fff)", panel: "var(--soft,#F0EEFA)", head: "var(--accent,#6D5DD3)", headInk: "var(--on-c,#fff)", ink: "var(--ink,#1E1B3A)", line: "var(--line,#E7E4F5)", acc: "var(--accent,#6D5DD3)", accInk: "var(--on-c,#fff)", font: "var(--font,Nunito,system-ui,sans-serif)" },
+    fs: { db: fs.getFirestore(app), doc: fs.doc, collection: fs.collection, setDoc: fs.setDoc, addDoc: fs.addDoc, onSnapshot: fs.onSnapshot, query: fs.query, orderBy: fs.orderBy, limit: fs.limit, serverTimestamp: fs.serverTimestamp, increment: fs.increment, getDocs: fs.getDocs, writeBatch: fs.writeBatch, deleteDoc: fs.deleteDoc, updateDoc: fs.updateDoc, deleteField: fs.deleteField },
     bot: { url: "/api/support-bot", token: () => getAuth(app).currentUser?.getIdToken() },
     onSignIn: () => { location.href = "/login"; },
     onUnread: (n) => {
