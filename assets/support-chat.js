@@ -131,7 +131,7 @@ export function createSupportChat(o) {
       html += `<div class="sc-msg ${me ? 'me' : 'them'}${m.pending ? ' pending' : ''}">${esc(m.text)}</div><div class="sc-time${me ? ' me' : ''}">${m.pending ? 'Sending…' : who + fmtTime(d)}</div>`;
     }
     if (thinking) html += '<div class="sc-typing" aria-label="The assistant is typing"><i></i><i></i><i></i></div>';
-    if (thanks && !shown.length) html += '<div class="sc-thanks">Chat ended. Thanks for your feedback! Send a message any time to start a new chat.</div>';
+    if (thanks && !shown.length) html += `<div class="sc-thanks">Chat ended.${thanks === 'rated' ? ' Thanks for your feedback!' : ''} Send a message any time to start a new chat.</div>`;
     if (rating) {
       html += `<div class="sc-rate"><b>How did we do?</b><div class="sc-stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="${rating.stars === n}" aria-label="${n} star${n > 1 ? 's' : ''}" data-star="${n}" class="${n <= rating.stars ? 'on' : ''}">★</button>`).join('')}</div>
         <textarea maxlength="500" placeholder="Anything we could do better? (optional)" aria-label="Your comment">${esc(rating.comment)}</textarea>
@@ -141,10 +141,17 @@ export function createSupportChat(o) {
     body.innerHTML = html;
     body.querySelector('.sc-person')?.addEventListener('click', () => handOff(true));
     body.querySelector('[data-a="end"]')?.addEventListener('click', () => { rating = { stars: 0, comment: '' }; render(); body.querySelector('[data-star]')?.focus(); });
-    body.querySelectorAll('[data-star]').forEach((b) => b.addEventListener('click', () => { rating.comment = body.querySelector('.sc-rate textarea').value; rating.stars = +b.dataset.star; render(); }));
+    // stars light up in place (no redraw, so nothing moves under the finger)
+    body.querySelectorAll('[data-star]').forEach((b) => b.addEventListener('click', () => {
+      rating.stars = +b.dataset.star;
+      body.querySelectorAll('[data-star]').forEach((x) => { const on = +x.dataset.star <= rating.stars; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(+x.dataset.star === rating.stars)); });
+    }));
     body.querySelector('.sc-rate textarea')?.addEventListener('input', (e) => { rating.comment = e.target.value; });
     body.querySelector('[data-a="skip"]')?.addEventListener('click', () => endChat(false));
-    body.querySelector('[data-a="rate"]')?.addEventListener('click', () => endChat(true));
+    body.querySelector('[data-a="rate"]')?.addEventListener('click', () => {
+      if (!rating.stars) { const st = body.querySelector('.sc-stars'); st.insertAdjacentHTML('afterend', '<span style="font-size:12.5px;color:#ff8a8a">Pick a number of stars first.</span>'); body.querySelector('[data-star]').focus(); return; }
+      endChat(true);
+    });
     body.querySelector('[data-a="del"]')?.addEventListener('click', deleteChat);
     body.scrollTop = body.scrollHeight;
   }
@@ -186,7 +193,7 @@ export function createSupportChat(o) {
       const text = `${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)} Rated this chat ${r.stars}/5${r.comment.trim() ? ': ' + r.comment.trim().slice(0, 500) : ''}`;
       try { await addMsg('user', text, { kind: 'rating', stars: r.stars }); } catch {}
     }
-    thanks = true;
+    thanks = send && r.stars ? 'rated' : 'ended';
     await newChat(send && r.stars ? `Rated ${r.stars}/5` : 'Ended the chat');
   }
 
